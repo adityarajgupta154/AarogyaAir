@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
   "description": "AarogyaAir — Your Family's Winter Smog Copilot",
   "scripts": {
     "dev": "concurrently \"npm run dev:client\" \"npm run dev:server\"",

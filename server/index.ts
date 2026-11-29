@@ -44,7 +44,16 @@ export function createApp(options: CreateAppOptions = {}): express.Express {
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
 
-  const allowedOrigins = options.allowedOrigins ?? env.ALLOWED_ORIGIN.split(',');
+  const vercelOrigins = [
+    process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '',
+    process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : '',
+  ].filter(Boolean);
+  const allowedOrigins = options.allowedOrigins ?? [
+    ...env.ALLOWED_ORIGIN.split(','),
+    ...vercelOrigins,
+  ];
   app.use(requestLogger);
   app.use(createRequestTimeout(15_000));
   app.use(createCorsMiddleware(allowedOrigins));

@@ -1,58 +1,12 @@
 import * as React from 'react';
-import { KeyRound, Mail } from 'lucide-react';
+import { KeyRound } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Button, Input } from '@/components/ui';
 import { useAuth } from '@/context/AuthContext';
 import { useProfile } from '@/context/ProfileContext';
 import { AuthShell, LOGIN_COPY, formatAuthError } from '@/features/auth/AuthShell';
-
-function LoginSecondaryActions({
-  c,
-  googleEnabled,
-  onGoogle,
-  onDemo,
-}: {
-  c: (typeof LOGIN_COPY)['en' | 'hi'];
-  googleEnabled: boolean;
-  onGoogle: () => void;
-  onDemo: () => void;
-}): React.ReactElement {
-  return (
-    <>
-      {googleEnabled && (
-        <Button
-          type="button"
-          variant="outline"
-          size="md"
-          className="w-full"
-          onClick={onGoogle}
-        >
-          {c.google}
-        </Button>
-      )}
-      <Button
-        type="button"
-        variant="secondary"
-        size="md"
-        className="w-full"
-        onClick={onDemo}
-      >
-        {c.demo}
-      </Button>
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs text-text-secondary">
-        <Link to="/reset-password" className="font-semibold text-teal hover:underline">
-          {c.forgot}
-        </Link>
-        <span>
-          {c.newHere}{' '}
-          <Link to="/signup" className="font-semibold text-teal hover:underline">
-            {c.create}
-          </Link>
-        </span>
-      </div>
-    </>
-  );
-}
+import { SignInCard } from '@/features/auth/SignInCard';
+import { SignInSplitLayout } from '@/features/auth/SignInSplitLayout';
 
 export function LoginPage(): React.ReactElement {
   const navigate = useNavigate();
@@ -92,72 +46,30 @@ export function LoginPage(): React.ReactElement {
   };
 
   return (
-    <AuthShell title={c.title} description={c.desc}>
-      <form
-        onSubmit={(e) => {
-          void handleSubmit(e);
+    <SignInSplitLayout>
+      <SignInCard
+        c={c}
+        isHindi={lang === 'hi'}
+        email={email}
+        onEmailChange={setEmail}
+        password={password}
+        onPasswordChange={setPassword}
+        submitting={submitting}
+        errorMsg={errorMsg}
+        notice={notice}
+        googleEnabled={googleEnabled}
+        onSubmit={handleSubmit}
+        onGoogle={() => {
+          void signInWithGoogle()
+            .then(() => navigate(destination, { replace: true }))
+            .catch((err) => setErrorMsg(formatAuthError(err, lang === 'hi')));
         }}
-        className="space-y-4"
-      >
-        <Input
-          label={c.email}
-          type="email"
-          autoComplete="email"
-          placeholder="you@example.com"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-        <Input
-          label={c.password}
-          type="password"
-          autoComplete="current-password"
-          placeholder="••••••••"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
-        {errorMsg && (
-          <p
-            role="alert"
-            className="rounded-control border border-severe/35 bg-severe-surface px-3 py-2 text-xs font-medium text-severe"
-          >
-            {errorMsg}
-          </p>
-        )}
-        {notice && (
-          <p
-            role="status"
-            className="rounded-control border border-sage bg-surface-mint px-3 py-2 text-xs text-text-heading"
-          >
-            {notice}
-          </p>
-        )}
-        <Button
-          type="submit"
-          variant="primary"
-          size="lg"
-          isLoading={submitting}
-          className="w-full"
-        >
-          <Mail className="h-4 w-4" aria-hidden="true" />
-          <span>{c.submit}</span>
-        </Button>
-        <LoginSecondaryActions
-          c={c}
-          googleEnabled={googleEnabled}
-          onGoogle={() => {
-            void signInWithGoogle()
-              .then(() => navigate(destination, { replace: true }))
-              .catch((err) => setErrorMsg(formatAuthError(err, lang === 'hi')));
-          }}
-          onDemo={() => {
-            enterDemoMode();
-            navigate(destination);
-          }}
-        />
-      </form>
-    </AuthShell>
+        onDemo={() => {
+          enterDemoMode();
+          navigate(destination);
+        }}
+      />
+    </SignInSplitLayout>
   );
 }
 

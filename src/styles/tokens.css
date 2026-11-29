@@ -1,0 +1,74 @@
+/* ==========================================================================
+   AarogyaAir — Calm Command Center Design Tokens
+   Winter-urban dark palette: Deep Indigo, Mist Grey, Amber, Clean Teal.
+   Every surface + text pairing meets WCAG 2.2 AA (>= 4.5:1 normal, >= 3:1 UI).
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* ── Primary & Secondary Surfaces ─────────────────────────────────────── */
+  --surface-base: #0b0f1e;         /* Deep winter night ground */
+  --surface-primary: #11162a;      /* Deep indigo primary shell */
+  --surface-secondary: #1a2136;    /* Mist grey secondary panels & cards */
+  --surface-elevated: #222b44;     /* Elevated mist slate for nested surfaces */
+  --surface-interactive: #2a3452;  /* Hover / active control surface */
+  --surface-overlay: rgba(7, 10, 22, 0.78);
+
+  /* ── Borders (crisp 1px separation, no neon glows) ────────────────────── */
+  --border-subtle: #2b3554;
+  --border-default: #39466d;
+  --border-strong: #516294;
+
+  /* ── Typography Colors (tinted from indigo-mist, >= 4.5:1 on surfaces) ── */
+  --text-primary: #f2f5fa;         /* High-contrast off-white (~15.5:1 on primary) */
+  --text-secondary: #bcc6da;       /* Tinted mist off-white (~8.5:1 on secondary) */
+  --text-muted: #93a0bc;           /* Tinted metadata text (~5.4:1 on secondary) */
+  --text-on-teal: #051614;         /* Dark ink on bright teal (~10.9:1) */
+  --text-on-amber: #1b1102;        /* Dark ink on bright amber (~11.4:1) */
+
+  /* ── Semantic Accents ─────────────────────────────────────────────────── */
+  --accent-teal: #2dd4bf;          /* Clean teal — safe windows & positive actions */
+  --accent-teal-solid: #14b8a6;
+  --accent-teal-surface: rgba(45, 212, 191, 0.13);
+
+  --accent-amber: #fbbf24;         /* Amber — caution & pollution emphasis */
+  --accent-amber-solid: #d97706;
+  --accent-amber-surface: rgba(251, 191, 36, 0.13);
+
+  --accent-severe: #fb7185;        /* Coral-rose — Severe / Severe+ alert only */
+  --accent-severe-solid: #e11d48;
+  --accent-severe-surface: rgba(251, 113, 133, 0.14);
+
+  --accent-info: #7dd3fc;          /* Clear winter sky — informational cues */
+  --accent-info-surface: rgba(125, 211, 252, 0.12);
+
+  /* ── Focus Ring ───────────────────────────────────────────────────────── */
+  --focus-ring: #2dd4bf;
+  --focus-ring-offset: #0b0f1e;
+
+  /* ── AQI Category Colors (ALWAYS paired with text + icon) ──────────────── */
+  --aqi-good: #2dd4bf;             /* Clean teal */
+  --aqi-satisfactory: #5eead4;     /* Soft teal */
+  --aqi-moderate: #facc15;         /* Soft yellow */
+  --aqi-poor: #fbbf24;             /* Amber */
+  --aqi-very-poor: #fb923c;        /* Deep amber-orange */
+  --aqi-severe: #fb7185;           /* Coral-rose */
+  --aqi-severe-plus: #f43f5e;      /* Deep rose */
+
+  /* ── Radii ────────────────────────────────────────────────────────────── */
+  --radius-control: 10px;
+  --radius-card: 14px;
+  --radius-panel: 16px;
+  --radius-pill: 9999px;
+
+  /* ── Elevation (directional soft depth, never neon halo) ──────────────── */
+  --shadow-card: 0 4px 16px -2px rgba(4, 7, 18, 0.45);
+  --shadow-elevated: 0 12px 32px -4px rgba(3, 5, 14, 0.65);
+
+  /* ── Motion ───────────────────────────────────────────────────────────── */
+  --ease-calm: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 150ms;
+  --duration-base: 220ms;
+  --duration-dial: 420ms;
+}

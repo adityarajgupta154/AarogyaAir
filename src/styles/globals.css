@@ -1,0 +1,118 @@
+@import './tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    background-color: var(--surface-base);
+    color: var(--text-primary);
+    font-family:
+      'Atkinson Hyperlegible',
+      'Noto Sans Devanagari',
+      system-ui,
+      -apple-system,
+      'Segoe UI',
+      Roboto,
+      sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    accent-color: var(--accent-teal);
+    scrollbar-color: var(--border-default) var(--surface-base);
+    scrollbar-width: thin;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--surface-base);
+    color: var(--text-primary);
+    caret-color: var(--accent-teal);
+    overflow-x: hidden;
+  }
+
+  /* Theme browser selection & scrollbars from palette */
+  ::selection {
+    background-color: rgba(45, 212, 191, 0.28);
+    color: var(--text-primary);
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--surface-base);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-default);
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--border-strong);
+  }
+
+  /* Strong, unmistakable focus ring across all interactive elements */
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  a {
+    color: var(--accent-teal);
+    text-underline-offset: 3px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Restrained calm shimmer for loading skeletons */
+@keyframes calm-shimmer {
+  0% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0.45;
+  }
+}
+
+.skeleton-pulse {
+  animation: calm-shimmer 1.8s var(--ease-calm) infinite;
+}
+
+/* Honor reduced motion preferences everywhere */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .skeleton-pulse {
+    animation: none !important;
+    opacity: 0.65;
+  }
+}

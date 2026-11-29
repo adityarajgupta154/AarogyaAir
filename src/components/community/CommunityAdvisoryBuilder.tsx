@@ -1,0 +1,234 @@
+import * as React from 'react';
+import { Sparkles } from 'lucide-react';
+import { buildDeterministicAdvisory } from '@/lib/communityTemplates';
+import { cn } from '@/lib/utils';
+import type {
+  AdvisoryAudience,
+  AqiCategory,
+  CommunityAdvisory,
+  GrapStage,
+  PreferredLanguage,
+  TimeWindow,
+} from '@/types';
+import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
+import { Select } from '@/components/ui/Select';
+import { Toggle } from '@/components/ui/Toggle';
+import { AdvisoryPreview } from './AdvisoryPreview';
+
+export interface CommunityAdvisoryBuilderProps {
+  defaultLocationLabel?: string;
+  currentAqi: number;
+  aqiCategory: AqiCategory;
+  grapStage?: GrapStage;
+  nextSafeWindow?: TimeWindow;
+  onGenerateAi?: (params: {
+    communityName: string;
+    locationLabel: string;
+    audience: AdvisoryAudience;
+    availableResources: string[];
+    customNote?: string;
+  }) => Promise<CommunityAdvisory>;
+  lang?: PreferredLanguage;
+  className?: string;
+}
+
+const AUDIENCE_OPTIONS: Array<{ value: AdvisoryAudience; en: string; hi: string }> = [
+  { value: 'families', en: 'Families & households', hi: 'परिवार और घर' },
+  { value: 'elderly', en: 'Elderly residents', hi: 'वरिष्ठ नागरिक' },
+  { value: 'schools', en: 'Schools & students', hi: 'विद्यालय और छात्र' },
+  { value: 'outdoor_workers', en: 'Outdoor & delivery workers', hi: 'बाहरी और डिलीवरी कर्मी' },
+];
+
+const CATEGORY_OPTIONS: Array<{ value: AqiCategory; en: string; hi: string }> = [
+  { value: 'good', en: 'Good (0–50)', hi: 'अच्छा (0–50)' },
+  { value: 'satisfactory', en: 'Satisfactory (51–100)', hi: 'संतोषजनक (51–100)' },
+  { value: 'moderate', en: 'Moderate (101–200)', hi: 'मध्यम (101–200)' },
+  { value: 'poor', en: 'Poor (201–300)', hi: 'खराब (201–300)' },
+  { value: 'very_poor', en: 'Very Poor (301–400)', hi: 'बहुत खराब (301–400)' },
+  { value: 'severe', en: 'Severe (401–450)', hi: 'गंभीर (401–450)' },
+  { value: 'severe_plus', en: 'Severe+ (>450)', hi: 'अति गंभीर (>450)' },
+];
+
+export function CommunityAdvisoryBuilder({
+  defaultLocationLabel = 'Sector 50, Noida',
+  currentAqi,
+  aqiCategory,
+  grapStage,
+  nextSafeWindow,
+  onGenerateAi,
+  lang = 'en',
+  className,
+}: CommunityAdvisoryBuilderProps): React.ReactElement {
+  const [communityName, setCommunityName] = React.useState('Green Valley RWA');
+  const [locationLabel, setLocationLabel] = React.useState(defaultLocationLabel);
+  const [audience, setAudience] = React.useState<AdvisoryAudience>('families');
+  const [selectedCategory, setSelectedCategory] =
+    React.useState<AqiCategory>(aqiCategory);
+  const [hasCleanHall, setHasCleanHall] = React.useState(true);
+  const [hasMaskStock, setHasMaskStock] = React.useState(false);
+  const [customNote, setCustomNote] = React.useState('');
+  const [aiAdvisory, setAiAdvisory] = React.useState<CommunityAdvisory | null>(null);
+  const [generating, setGenerating] = React.useState(false);
+
+  const nameError = !communityName.trim()
+    ? lang === 'hi'
+      ? 'कृपया समुदाय या विद्यालय का नाम दर्ज करें।'
+      : 'Enter a community, RWA, or school name.'
+    : undefined;
+
+  const availableResources: string[] = [];
+  if (hasCleanHall) {
+    availableResources.push(
+      lang === 'hi' ? 'सामुदायिक क्लीन-एयर हॉल' : 'Shared clean-air community room',
+    );
+  }
+  if (hasMaskStock) {
+    availableResources.push(
+      lang === 'hi' ? 'सुरक्षा डेस्क पर N95 मास्क' : 'N95 masks at gate/desk',
+    );
+  }
+
+  const liveAdvisory: CommunityAdvisory = buildDeterministicAdvisory({
+    communityName: communityName.trim() || 'Community Notice',
+    locationLabel: locationLabel.trim() || defaultLocationLabel,
+    audience,
+    currentAqi,
+    aqiCategory: selectedCategory,
+    grapStage,
+    nextSafeWindow,
+    availableResources,
+    customNote: customNote.trim() || undefined,
+    lang,
+  });
+
+  const advisory = aiAdvisory ?? liveAdvisory;
+
+  const handleGenerateAi = async (): Promise<void> => {
+    if (!onGenerateAi || nameError) return;
+    setGenerating(true);
+    try {
+      const result = await onGenerateAi({
+        communityName: communityName.trim(),
+        locationLabel: locationLabel.trim() || defaultLocationLabel,
+        audience,
+        availableResources,
+        customNote: customNote.trim() || undefined,
+      });
+      setAiAdvisory(result);
+    } catch {
+      setAiAdvisory(null);
+    } finally {
+      setGenerating(false);
+    }
+  };
+
+  return (
+    <div className={cn('space-y-6', className)}>
+      <form
+        onSubmit={(e) => e.preventDefault()}
+        aria-label={
+          lang === 'hi'
+            ? 'समुदाय सलाह निर्माता'
+            : 'Community advisory builder'
+        }
+        className="space-y-4 rounded-panel border border-border-subtle bg-surface-secondary p-5"
+      >
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Input
+            label={lang === 'hi' ? 'समुदाय / सोसायटी का नाम' : 'Community name'}
+            value={communityName}
+            onChange={(e) => setCommunityName(e.target.value)}
+            error={nameError}
+            required
+          />
+
+          <Input
+            label={lang === 'hi' ? 'क्षेत्र / शहर (सटीक पता नहीं)' : 'Area / neighborhood'}
+            value={locationLabel}
+            onChange={(e) => setLocationLabel(e.target.value)}
+            helperText={
+              lang === 'hi'
+                ? 'गोपनीयता के लिए घर या फ़्लैट नंबर न लिखें।'
+                : 'Privacy rule: area level only — no home addresses.'
+            }
+          />
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Select
+            label={lang === 'hi' ? 'लक्षित दर्शक' : 'Audience'}
+            value={audience}
+            onValueChange={(v) => setAudience(v as AdvisoryAudience)}
+            options={AUDIENCE_OPTIONS.map((o) => ({ value: o.value, label: o[lang] }))}
+          />
+
+          <Select
+            label={lang === 'hi' ? 'वर्तमान AQI श्रेणी' : 'Current AQI category'}
+            value={selectedCategory}
+            onValueChange={(v) => setSelectedCategory(v as AqiCategory)}
+            options={CATEGORY_OPTIONS.map((o) => ({ value: o.value, label: o[lang] }))}
+          />
+        </div>
+
+        <div className="space-y-2 border-t border-border-subtle pt-3">
+          <Toggle
+            label={
+              lang === 'hi'
+                ? 'साझा क्लीन-एयर कमरा / हॉल उपलब्ध है'
+                : 'Shared clean-air room or indoor hall available'
+            }
+            checked={hasCleanHall}
+            onCheckedChange={setHasCleanHall}
+          />
+          <Toggle
+            label={
+              lang === 'hi'
+                ? 'प्रवेश द्वार पर N95 मास्क उपलब्ध हैं'
+                : 'N95 masks available for staff or visitors'
+            }
+            checked={hasMaskStock}
+            onCheckedChange={setHasMaskStock}
+          />
+        </div>
+
+        <Input
+          label={lang === 'hi' ? 'वैकल्पिक विशेष सूचना' : 'Optional custom note'}
+          value={customNote}
+          onChange={(e) => {
+            setCustomNote(e.target.value);
+            setAiAdvisory(null);
+          }}
+          placeholder={
+            lang === 'hi'
+              ? 'जैसे: सुबह की असेंबली हॉल में होगी'
+              : 'e.g., Morning sports moved indoors today'
+          }
+        />
+
+        {onGenerateAi && (
+          <div>
+            <Button
+              variant="secondary"
+              size="md"
+              isLoading={generating}
+              disabled={Boolean(nameError)}
+              onClick={() => {
+                void handleGenerateAi();
+              }}
+            >
+              <Sparkles className="h-4 w-4 text-teal" aria-hidden="true" />
+              <span>
+                {lang === 'hi'
+                  ? 'AI से भाषा परिष्कृत करें'
+                  : 'Refine wording with AI'}
+              </span>
+            </Button>
+          </div>
+        )}
+      </form>
+
+      <AdvisoryPreview advisory={advisory} lang={lang} />
+    </div>
+  );
+}

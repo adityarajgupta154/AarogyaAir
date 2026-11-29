@@ -31,11 +31,7 @@ export const ACTION_IDS = [
 export type ActionId = (typeof ACTION_IDS)[number];
 
 export type RecommendationCategory =
-  | 'outdoor_activity'
-  | 'commute'
-  | 'indoor_air'
-  | 'health_precaution'
-  | 'low_emission';
+  'outdoor_activity' | 'commute' | 'indoor_air' | 'health_precaution' | 'low_emission';
 
 export type ConfidenceLevel = 'high' | 'medium' | 'low';
 
@@ -78,11 +74,7 @@ export interface DailyProtectionPlan {
   source: 'ai' | 'deterministic';
 }
 
-export type PurifierStatus =
-  | 'underpowered'
-  | 'adequate'
-  | 'well_sized'
-  | 'no_purifier';
+export type PurifierStatus = 'underpowered' | 'adequate' | 'well_sized' | 'no_purifier';
 
 export interface IndoorAirAdvice {
   roomAreaSqFt: number;
@@ -97,11 +89,7 @@ export interface IndoorAirAdvice {
   disclaimer: string;
 }
 
-export type AdvisoryAudience =
-  | 'families'
-  | 'elderly'
-  | 'schools'
-  | 'outdoor_workers';
+export type AdvisoryAudience = 'families' | 'elderly' | 'schools' | 'outdoor_workers';
 
 export interface CommunityAdvisory {
   id: string;
@@ -156,8 +144,8 @@ export interface LowEmissionResult {
 }
 
 export interface ApiError {
-  error: string;
-  code: string;
-  field?: string;
-  details?: Array<{ field: string; message: string }>;
+  error: {
+    code: string;
+    message: string;
+  };
 }

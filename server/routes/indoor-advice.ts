@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import type { ApiError } from '../../src/types/recommendation.js';
+import { sendApiError } from '../middleware/errorHandler.js';
 import {
   fetchOpenMeteoAirQuality,
   type NormalizedAirQualityData,
@@ -26,8 +26,7 @@ const IndoorAdviceRequestSchema = z
       data.purifierCADR !== undefined ||
       data.purifierRoomRatingSqFt !== undefined,
     {
-      message:
-        'Provide purifierCADR or purifierRoomRatingSqFt when hasPurifier is true.',
+      message: 'Provide purifierCADR or purifierRoomRatingSqFt when hasPurifier is true.',
       path: ['purifierCADR'],
     },
   );
@@ -36,32 +35,27 @@ export interface IndoorAdviceRouterDeps {
   fetchAirQuality?: (lat: number, lon: number) => Promise<NormalizedAirQualityData>;
 }
 
-export function createIndoorAdviceRouter(
-  deps: IndoorAdviceRouterDeps = {},
-): Router {
+export function createIndoorAdviceRouter(deps: IndoorAdviceRouterDeps = {}): Router {
   const router = Router();
   const fetchAirQuality = deps.fetchAirQuality ?? fetchOpenMeteoAirQuality;
 
   router.post('/', async (req, res) => {
     const parsed = IndoorAdviceRequestSchema.safeParse(req.body);
     if (!parsed.success) {
-      const errorBody: ApiError = {
-        error: 'Invalid indoor room or purifier parameters.',
-        code: 'VALIDATION_ERROR',
-      };
-      res.status(400).json(errorBody);
+      sendApiError(
+        res,
+        400,
+        'VALIDATION_ERROR',
+        'Invalid indoor room or purifier parameters.',
+      );
       return;
     }
 
     let forecast: NormalizedAirQualityData['forecast'] = [];
     try {
-      const airData = await fetchAirQuality(
-        parsed.data.latitude,
-        parsed.data.longitude,
-      );
+      const airData = await fetchAirQuality(parsed.data.latitude, parsed.data.longitude);
       forecast = airData.forecast;
     } catch {
-      // Fall back gracefully without forecast rather than blocking CADR sizing.
       forecast = [];
     }
 

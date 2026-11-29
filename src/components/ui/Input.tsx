@@ -1,8 +1,7 @@
 import * as React from 'react';
 import { cn } from '@/lib/utils';
 
-export interface InputProps
-  extends React.InputHTMLAttributes<HTMLInputElement> {
+export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label: string;
   helperText?: string;
   error?: string;
@@ -11,16 +10,7 @@ export interface InputProps
 
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(
   (
-    {
-      id,
-      label,
-      helperText,
-      error,
-      hideLabel = false,
-      className,
-      required,
-      ...props
-    },
+    { id, label, helperText, error, hideLabel = false, className, required, ...props },
     ref,
   ) => {
     const generatedId = React.useId();
@@ -33,10 +23,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
       <div className="flex flex-col gap-1.5">
         <label
           htmlFor={inputId}
-          className={cn(
-            'text-sm font-medium text-text-primary',
-            hideLabel && 'sr-only',
-          )}
+          className={cn('text-sm font-medium text-text-primary', hideLabel && 'sr-only')}
         >
           {label}
           {required && (

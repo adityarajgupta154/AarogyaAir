@@ -1,0 +1,49 @@
+name: AarogyaAir CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      AUTH_PROVIDER: mock
+      LLM_PROVIDER: mock
+      ALLOW_GUEST_DEMO: "true"
+      RATE_LIMIT_MAX_REQUESTS: "120"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Setup Java 17 (for Firestore Emulator)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run full AarogyaAir preflight gate
+        run: npm run preflight
+
+      - name: Run Firestore security rules emulator suite
+        run: npx firebase-tools emulators:exec --only firestore "npx vitest run tests/rules/firestoreRules.test.ts"
+
+      - name: Install Playwright Chromium & run E2E + Axe accessibility
+        run: |
+          npx playwright install --with-deps chromium
+          npx playwright test

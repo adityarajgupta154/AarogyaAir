@@ -1,27 +1,46 @@
 import type { NextFunction, Request, Response } from 'express';
+import helmet from 'helmet';
+import { sendApiError } from './errorHandler.js';
 
-export function securityHeaders(
-  req: Request,
-  res: Response,
-  next: NextFunction,
-): void {
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'DENY');
-  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+const helmetMiddleware = helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'"],
+      styleSrc: ["'self'", 'https://fonts.googleapis.com'],
+      fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+      imgSrc: ["'self'", 'data:'],
+      connectSrc: [
+        "'self'",
+        'https://geocoding-api.open-meteo.com',
+        'https://identitytoolkit.googleapis.com',
+        'https://securetoken.googleapis.com',
+        'https://firestore.googleapis.com',
+        'https://firebaseinstallations.googleapis.com',
+        'https://fcmregistrations.googleapis.com',
+      ],
+      frameAncestors: ["'none'"],
+      objectSrc: ["'none'"],
+      baseUri: ["'self'"],
+    },
+  },
+  frameguard: { action: 'deny' },
+  referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+  crossOriginEmbedderPolicy: false,
+});
+
+export function securityHeaders(req: Request, res: Response, next: NextFunction): void {
   res.setHeader('Permissions-Policy', 'geolocation=(self)');
-  res.setHeader(
-    'Content-Security-Policy',
-    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://geocoding-api.open-meteo.com;",
-  );
-
-  if (req.secure || req.headers['x-forwarded-proto'] === 'https') {
-    res.setHeader(
-      'Strict-Transport-Security',
-      'max-age=31536000; includeSubDomains',
-    );
-  }
-
-  next();
+  helmetMiddleware(req, res, (err) => {
+    if (err) {
+      next(err);
+      return;
+    }
+    if (req.secure || req.headers['x-forwarded-proto'] === 'https') {
+      res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    }
+    next();
+  });
 }
 
 export function createCorsMiddleware(allowedOrigins: string[]) {
@@ -32,8 +51,11 @@ export function createCorsMiddleware(allowedOrigins: string[]) {
     if (origin && allowedSet.has(origin)) {
       res.setHeader('Access-Control-Allow-Origin', origin);
       res.setHeader('Vary', 'Origin');
-      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
-      res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
+      res.setHeader(
+        'Access-Control-Allow-Headers',
+        'Content-Type, Authorization, X-Demo-Session, X-Mock-Uid',
+      );
     }
 
     if (req.method === 'OPTIONS') {
@@ -41,6 +63,20 @@ export function createCorsMiddleware(allowedOrigins: string[]) {
       return;
     }
 
+    next();
+  };
+}
+
+export function createRequestTimeout(timeoutMs = 15_000) {
+  return (_req: Request, res: Response, next: NextFunction): void => {
+    const timer = setTimeout(() => {
+      if (!res.headersSent) {
+        sendApiError(res, 504, 'UPSTREAM_ERROR', 'Request timed out.');
+      }
+    }, timeoutMs);
+
+    res.on('finish', () => clearTimeout(timer));
+    res.on('close', () => clearTimeout(timer));
     next();
   };
 }

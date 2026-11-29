@@ -39,7 +39,7 @@ export function VentilationAdvisor({
     <section
       aria-label={lang === 'hi' ? 'वेंटिलेशन सलाहकार' : 'Ventilation advisor'}
       className={cn(
-        'space-y-3 rounded-card border border-border-subtle bg-surface-secondary p-5',
+        'space-y-3 rounded-card border border-border-subtle bg-surface-primary p-5 shadow-card',
         className,
       )}
     >

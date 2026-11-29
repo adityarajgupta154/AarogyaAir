@@ -1,12 +1,7 @@
 export type AgeGroup = 'child' | 'adult' | 'older_adult';
 
 export type HealthSensitivity =
-  | 'asthma'
-  | 'copd'
-  | 'heart_condition'
-  | 'pregnancy'
-  | 'allergies'
-  | 'none';
+  'asthma' | 'copd' | 'heart_condition' | 'pregnancy' | 'allergies' | 'none';
 
 export type OutdoorExposure = 'low' | 'medium' | 'high';
 
@@ -21,6 +16,7 @@ export interface HouseholdMember {
 
 export interface HouseholdProfile {
   id: string;
+  ownerUid?: string;
   location: {
     label: string;
     latitude: number;

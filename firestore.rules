@@ -1,0 +1,126 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default deny everything unless explicitly matched and authorized
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.uid != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function institutionPath(institutionId) {
+      return /databases/$(database)/documents/institutions/$(institutionId);
+    }
+
+    function memberDoc(institutionId, uid) {
+      return get(/databases/$(database)/documents/institutions/$(institutionId)/members/$(uid));
+    }
+
+    function isInstitutionMember(institutionId) {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/institutions/$(institutionId)/members/$(request.auth.uid));
+    }
+
+    function hasInstitutionRole(institutionId, allowedRoles) {
+      return isInstitutionMember(institutionId) &&
+        memberDoc(institutionId, request.auth.uid).data.role in allowedRoles;
+    }
+
+    // ── Private User Root & Subcollections (strict uid isolation) ──────
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.uid == uid
+        && (!('role' in request.resource.data) || request.resource.data.role == 'user');
+      allow delete: if isOwner(uid);
+
+      match /activities/{activityId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && request.resource.data.uid == uid
+          && request.resource.data.durationMinutes is number
+          && request.resource.data.durationMinutes > 0
+          && request.resource.data.durationMinutes <= 1440;
+      }
+
+      match /exposureEstimates/{estimateId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && request.resource.data.uid == uid;
+      }
+
+      match /scenarios/{scenarioId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && request.resource.data.uid == uid;
+      }
+
+      match /alertPreferences/{preferenceId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && request.resource.data.uid == uid;
+      }
+
+      match /notifications/{notificationId} {
+        allow read, delete: if isOwner(uid);
+        // Client can only mark read/dismissed on their own notification; cannot forge server source fields
+        allow update: if isOwner(uid)
+          && request.resource.data.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read', 'dismissed', 'updatedAt']);
+        allow create: if isOwner(uid) && request.resource.data.uid == uid;
+      }
+
+      match /conversations/{conversationId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && request.resource.data.uid == uid;
+      }
+
+      match /fcmTokens/{tokenId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && request.resource.data.uid == uid;
+      }
+    }
+
+    // ── School & Institutional Safety Mode (role-based isolation) ───────
+    match /institutions/{institutionId} {
+      allow read: if isInstitutionMember(institutionId);
+      // Creator can create initial institution setting themselves as owner
+      allow create: if isSignedIn() && request.resource.data.ownerUid == request.auth.uid;
+      allow update: if hasInstitutionRole(institutionId, ['owner', 'admin'])
+        && request.resource.data.ownerUid == resource.data.ownerUid;
+      allow delete: if hasInstitutionRole(institutionId, ['owner']);
+
+      match /members/{memberUid} {
+        allow read: if isInstitutionMember(institutionId);
+        // Only owner/admin can add/update members; admins cannot grant owner role
+        allow create: if (
+          (isSignedIn() && memberUid == request.auth.uid
+            && getAfter(institutionPath(institutionId)).data.ownerUid == request.auth.uid
+            && request.resource.data.role == 'owner')
+          || (hasInstitutionRole(institutionId, ['owner', 'admin'])
+            && request.resource.data.role in ['admin', 'coordinator', 'member'])
+        );
+        allow update: if hasInstitutionRole(institutionId, ['owner', 'admin'])
+          && resource.data.role != 'owner'
+          && request.resource.data.role in ['admin', 'coordinator', 'member'];
+        allow delete: if hasInstitutionRole(institutionId, ['owner', 'admin'])
+          && resource.data.role != 'owner';
+      }
+
+      match /activities/{activityId} {
+        allow read: if isInstitutionMember(institutionId);
+        allow create, update, delete: if hasInstitutionRole(institutionId, ['owner', 'admin', 'coordinator']);
+      }
+
+      match /advisories/{advisoryId} {
+        allow read: if isInstitutionMember(institutionId);
+        allow create, update, delete: if hasInstitutionRole(institutionId, ['owner', 'admin', 'coordinator']);
+      }
+    }
+  }
+}

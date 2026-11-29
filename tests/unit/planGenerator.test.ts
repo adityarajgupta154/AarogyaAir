@@ -1,6 +1,9 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AiClient } from '../../server/services/aiClient.js';
-import { generateDailyProtectionPlan } from '../../server/services/planGenerator.js';
+import {
+  clearPlanCacheForTest,
+  generateDailyProtectionPlan,
+} from '../../server/services/planGenerator.js';
 import { buildRiskContext } from '../../server/services/riskEngine.js';
 import type { AirQualitySnapshot } from '../../src/types/airQuality.js';
 import type { HouseholdProfile } from '../../src/types/household.js';
@@ -19,7 +22,9 @@ const AIR: AirQualitySnapshot = {
 const HOUSEHOLD: HouseholdProfile = {
   id: 'prof_1',
   location: { label: 'Dwarka, Delhi', latitude: 28.59, longitude: 77.05 },
-  members: [{ id: 'm1', ageGroup: 'child', sensitivity: ['asthma'], outdoorExposure: 'medium' }],
+  members: [
+    { id: 'm1', ageGroup: 'child', sensitivity: ['asthma'], outdoorExposure: 'medium' },
+  ],
   schoolOrWorkTime: '08:00',
   availableResources: {
     hepaPurifier: true,
@@ -33,6 +38,10 @@ const HOUSEHOLD: HouseholdProfile = {
 };
 
 describe('planGenerator', () => {
+  beforeEach(() => {
+    clearPlanCacheForTest();
+  });
+
   it('returns an AI-personalized DailyProtectionPlan when GenAI output passes validation', async () => {
     const riskContext = buildRiskContext(AIR, [], HOUSEHOLD, '2026-11-29T06:30:00+05:30');
     const aiClient: AiClient = {
@@ -43,11 +52,14 @@ describe('planGenerator', () => {
             timeWindow: 'All day',
             title: 'Keep bedroom HEPA purifier running',
             action: 'Seal bedroom windows and run the HEPA purifier continuously.',
-            reason: 'AQI is 285 (Poor) with PM2.5 at 182 µg/m³, raising indoor infiltration.',
+            reason:
+              'AQI is 285 (Poor) with PM2.5 at 182 µg/m³, raising indoor infiltration.',
             impact: 'Helps lower indoor fine-particle exposure for your child.',
             confidence: 'high',
             category: 'indoor_air',
-            evidenceLinks: ['https://www.epa.gov/indoor-air-quality-iaq/guide-air-cleaners-home'],
+            evidenceLinks: [
+              'https://www.epa.gov/indoor-air-quality-iaq/guide-air-cleaners-home',
+            ],
           },
         ],
         medicalDisclaimer: 'General guidance only — not medical advice.',

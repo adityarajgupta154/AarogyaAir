@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
-import type { ApiError } from '../../src/types/recommendation.js';
+import { sendApiError } from './errorHandler.js';
 
 export interface RateLimiterOptions {
   windowMs: number;
@@ -34,16 +34,14 @@ export function createRateLimiter(options: RateLimiterOptions) {
     res.setHeader('X-RateLimit-Remaining', String(remaining));
 
     if (existing.count > options.max) {
-      const retryAfterSec = Math.max(
-        1,
-        Math.ceil((existing.resetAtMs - now) / 1000),
-      );
+      const retryAfterSec = Math.max(1, Math.ceil((existing.resetAtMs - now) / 1000));
       res.setHeader('Retry-After', String(retryAfterSec));
-      const body: ApiError = {
-        error: 'Too many requests. Please try again shortly.',
-        code: 'RATE_LIMITED',
-      };
-      res.status(429).json(body);
+      sendApiError(
+        res,
+        429,
+        'RATE_LIMITED',
+        'Too many requests. Please try again shortly.',
+      );
       return;
     }
 

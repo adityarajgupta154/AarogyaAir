@@ -9,7 +9,9 @@ import type { HouseholdProfile } from '../../src/types/household.js';
 const PROFILE: HouseholdProfile = {
   id: 'prof_123',
   location: { label: 'Dwarka, Delhi', latitude: 28.59, longitude: 77.05 },
-  members: [{ id: 'm1', ageGroup: 'child', sensitivity: ['asthma'], outdoorExposure: 'medium' }],
+  members: [
+    { id: 'm1', ageGroup: 'child', sensitivity: ['asthma'], outdoorExposure: 'medium' },
+  ],
   availableResources: {
     hepaPurifier: true,
     n95Masks: true,
@@ -93,7 +95,11 @@ describe('POST /api/plan', () => {
       fetchAirQuality: vi.fn().mockResolvedValue(AIR_DATA),
     });
 
-    const invalid = await postPlan(router, { profileId: 'bad', latitude: 200, longitude: 77 });
+    const invalid = await postPlan(router, {
+      profileId: 'bad',
+      latitude: 200,
+      longitude: 77,
+    });
     expect(invalid.status).toBe(400);
 
     const missing = await postPlan(router, {
@@ -110,7 +116,9 @@ describe('POST /api/plan', () => {
       getProfile: (id) => (id === PROFILE.id ? PROFILE : undefined),
       fetchAirQuality: vi.fn().mockResolvedValue(AIR_DATA),
       aiClient: {
-        generateJson: vi.fn().mockRejectedValue(new Error('AIza_SUPER_SECRET_KEY rejected')),
+        generateJson: vi
+          .fn()
+          .mockRejectedValue(new Error('AIza_SUPER_SECRET_KEY rejected')),
       },
     });
 

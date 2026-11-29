@@ -52,10 +52,7 @@ async function requestRouter(
       if (chunk !== undefined && chunk !== null && typeof chunk !== 'function') {
         chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk)));
       }
-      const result = (origEnd as (...args: unknown[]) => ServerResponse)(
-        chunk,
-        ...rest,
-      );
+      const result = (origEnd as (...args: unknown[]) => ServerResponse)(chunk, ...rest);
       const raw = Buffer.concat(chunks).toString('utf8');
       try {
         resolve({ status: res.statusCode, body: raw ? JSON.parse(raw) : null });
@@ -82,10 +79,7 @@ describe('GET /api/air-quality', () => {
     expect(first.status).toBe(200);
     expect((first.body as { current: { aqi: number } }).current.aqi).toBe(263);
 
-    const second = await requestRouter(
-      router,
-      '/api/air-quality?lat=28.591&lon=77.049',
-    );
+    const second = await requestRouter(router, '/api/air-quality?lat=28.591&lon=77.049');
     expect(second.status).toBe(200);
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
@@ -99,8 +93,8 @@ describe('GET /api/air-quality', () => {
 
     const res = await requestRouter(router, '/api/air-quality?lat=28.59&lon=77.05');
     expect(res.status).toBe(502);
-    const body = res.body as { error: string; code: string };
-    expect(body.code).toBe('UPSTREAM_ERROR');
-    expect(body.error).not.toContain('internal url');
+    const body = res.body as { error: { code: string; message: string } };
+    expect(body.error.code).toBe('UPSTREAM_ERROR');
+    expect(body.error.message).not.toContain('internal url');
   });
 });

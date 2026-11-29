@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import type { HouseholdProfile } from '../../src/types/household.js';
-import type { ApiError } from '../../src/types/recommendation.js';
+import { sendApiError } from '../middleware/errorHandler.js';
 import type { AiClient } from '../services/aiClient.js';
 import { generateCommunityAdvisory } from '../services/communityAdvisory.js';
 import {
@@ -37,11 +37,12 @@ export function createCommunityAdvisoryRouter(
   router.post('/', async (req, res) => {
     const parsed = CommunityAdvisoryRequestSchema.safeParse(req.body);
     if (!parsed.success) {
-      const errorBody: ApiError = {
-        error: 'Invalid community advisory parameters.',
-        code: 'VALIDATION_ERROR',
-      };
-      res.status(400).json(errorBody);
+      sendApiError(
+        res,
+        400,
+        'VALIDATION_ERROR',
+        'Invalid community advisory parameters.',
+      );
       return;
     }
 
@@ -51,8 +52,6 @@ export function createCommunityAdvisoryRouter(
 
     try {
       const airData = await fetchAirQuality(data.latitude, data.longitude);
-
-      // Privacy-safe generic community profile — never includes private household data.
       const genericProfile: HouseholdProfile = {
         id: 'prof_community_generic',
         location: {
@@ -65,8 +64,7 @@ export function createCommunityAdvisoryRouter(
             id: 'generic_sensitive',
             ageGroup: data.audience === 'elderly' ? 'older_adult' : 'child',
             sensitivity: ['asthma'],
-            outdoorExposure:
-              data.audience === 'outdoor_workers' ? 'high' : 'medium',
+            outdoorExposure: data.audience === 'outdoor_workers' ? 'high' : 'medium',
           },
         ],
         availableResources: {
@@ -102,11 +100,12 @@ export function createCommunityAdvisoryRouter(
 
       res.json({ advisory });
     } catch {
-      const errorBody: ApiError = {
-        error: 'Unable to generate community advisory right now.',
-        code: 'UPSTREAM_ERROR',
-      };
-      res.status(502).json(errorBody);
+      sendApiError(
+        res,
+        502,
+        'UPSTREAM_ERROR',
+        'Unable to generate community advisory right now.',
+      );
     }
   });
 

@@ -1,12 +1,7 @@
 import * as React from 'react';
 import { cn } from '@/lib/utils';
 
-export type BadgeVariant =
-  | 'neutral'
-  | 'safe'
-  | 'info'
-  | 'warning'
-  | 'severe';
+export type BadgeVariant = 'neutral' | 'safe' | 'info' | 'warning' | 'severe';
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   variant?: BadgeVariant;
@@ -14,12 +9,11 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
 }
 
 const VARIANT_CLASSES: Record<BadgeVariant, string> = {
-  neutral:
-    'bg-surface-elevated text-text-secondary border-border-default',
-  safe: 'bg-teal-surface text-teal border-teal/35',
-  info: 'bg-info-surface text-info border-info/35',
-  warning: 'bg-amber-surface text-amber border-amber/40',
-  severe: 'bg-severe-surface text-severe border-severe/45',
+  neutral: 'bg-surface-elevated text-text-secondary border-border-default',
+  safe: 'bg-surface-mint text-text-heading border-sage',
+  info: 'bg-surface-sky text-info border-[#BFD7E6]',
+  warning: 'bg-amber-surface text-amber border-[#E8B95D]',
+  severe: 'bg-severe-surface text-severe border-severe/35',
 };
 
 export function Badge({

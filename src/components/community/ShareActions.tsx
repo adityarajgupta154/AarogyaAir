@@ -7,8 +7,11 @@ import { Button } from '@/components/ui/Button';
 
 export async function copyAdvisoryText(
   text: string,
-  clipboard: { writeText: (value: string) => Promise<void> } | undefined =
-    typeof navigator !== 'undefined' ? navigator.clipboard : undefined,
+  clipboard:
+    { writeText: (value: string) => Promise<void> } | undefined = typeof navigator !==
+  'undefined'
+    ? navigator.clipboard
+    : undefined,
 ): Promise<boolean> {
   if (!clipboard?.writeText) return false;
   try {

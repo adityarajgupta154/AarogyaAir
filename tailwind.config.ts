@@ -10,6 +10,8 @@ const config: Config = {
           base: 'var(--surface-base)',
           primary: 'var(--surface-primary)',
           secondary: 'var(--surface-secondary)',
+          mint: 'var(--surface-mint)',
+          sky: 'var(--surface-sky)',
           elevated: 'var(--surface-elevated)',
           interactive: 'var(--surface-interactive)',
         },
@@ -20,6 +22,7 @@ const config: Config = {
         },
         text: {
           primary: 'var(--text-primary)',
+          heading: 'var(--text-heading)',
           secondary: 'var(--text-secondary)',
           muted: 'var(--text-muted)',
         },
@@ -29,8 +32,12 @@ const config: Config = {
           surface: 'var(--accent-teal-surface)',
           ink: 'var(--text-on-teal)',
         },
+        sage: 'var(--accent-sage)',
+        'mint-fresh': 'var(--accent-mint-fresh)',
+        coral: 'var(--accent-coral)',
         amber: {
           DEFAULT: 'var(--accent-amber)',
+          fill: 'var(--accent-amber-fill)',
           solid: 'var(--accent-amber-solid)',
           surface: 'var(--accent-amber-surface)',
           ink: 'var(--text-on-amber)',
@@ -40,6 +47,10 @@ const config: Config = {
           solid: 'var(--accent-severe-solid)',
           surface: 'var(--accent-severe-surface)',
         },
+        success: {
+          DEFAULT: 'var(--accent-success)',
+          surface: 'var(--accent-success-surface)',
+        },
         info: {
           DEFAULT: 'var(--accent-info)',
           surface: 'var(--accent-info-surface)',
@@ -47,12 +58,19 @@ const config: Config = {
       },
       fontFamily: {
         sans: [
-          '"Atkinson Hyperlegible"',
+          '"Inter"',
           '"Noto Sans Devanagari"',
           'system-ui',
           '-apple-system',
           'Segoe UI',
           'Roboto',
+          'sans-serif',
+        ],
+        heading: [
+          '"Manrope"',
+          '"Inter"',
+          '"Noto Sans Devanagari"',
+          'system-ui',
           'sans-serif',
         ],
         mono: [

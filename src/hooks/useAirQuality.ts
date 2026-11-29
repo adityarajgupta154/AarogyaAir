@@ -19,11 +19,7 @@ function readCachedAir(lat: number, lon: number): AirQualityResponse | null {
   }
 }
 
-function writeCachedAir(
-  lat: number,
-  lon: number,
-  payload: AirQualityResponse,
-): void {
+function writeCachedAir(lat: number, lon: number, payload: AirQualityResponse): void {
   try {
     localStorage.setItem(
       AIR_CACHE_KEY,

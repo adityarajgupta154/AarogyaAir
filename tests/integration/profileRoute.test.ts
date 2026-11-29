@@ -106,7 +106,7 @@ describe('/api/profile and /api/health integration', () => {
       consentGiven: false,
     });
     expect(noConsent.status).toBe(400);
-    expect(noConsent.body.code).toBe('CONSENT_REQUIRED');
+    expect((noConsent.body.error as { code: string }).code).toBe('CONSENT_REQUIRED');
 
     const badSensitivityCombo = await invoke(app, 'POST', '/api/profile', {
       ...VALID_PAYLOAD,
@@ -119,7 +119,9 @@ describe('/api/profile and /api/health integration', () => {
       ],
     });
     expect(badSensitivityCombo.status).toBe(400);
-    expect(badSensitivityCombo.body.code).toBe('VALIDATION_ERROR');
+    expect((badSensitivityCombo.body.error as { code: string }).code).toBe(
+      'VALIDATION_ERROR',
+    );
 
     const badTime = await invoke(app, 'POST', '/api/profile', {
       ...VALID_PAYLOAD,

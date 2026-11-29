@@ -36,12 +36,7 @@ export function ImpactExplanation({
   const confidenceKey = `confidence.${confidence}` as const;
 
   return (
-    <div
-      className={cn(
-        'mt-3 border-t border-border-subtle pt-2.5',
-        className,
-      )}
-    >
+    <div className={cn('mt-3 border-t border-border-subtle pt-2.5', className)}>
       <button
         type="button"
         aria-expanded={open}
@@ -71,7 +66,7 @@ export function ImpactExplanation({
         role="region"
         aria-label={t('plan.whyTrigger', lang)}
         hidden={!open}
-        className="mt-2.5 space-y-3 rounded-control border border-border-subtle bg-surface-primary p-3.5 text-xs leading-relaxed text-text-secondary"
+        className="mt-2.5 space-y-3 rounded-control border border-border-subtle bg-surface-elevated p-3.5 text-xs leading-relaxed text-text-secondary"
       >
         {dataTrigger && (
           <div>
@@ -83,23 +78,17 @@ export function ImpactExplanation({
         )}
 
         <div>
-          <p className="font-semibold text-text-primary">
-            {t('plan.rationale', lang)}
-          </p>
+          <p className="font-semibold text-text-primary">{t('plan.rationale', lang)}</p>
           <p className="mt-0.5">{reason}</p>
         </div>
 
         <div>
-          <p className="font-semibold text-text-primary">
-            {t('plan.impact', lang)}
-          </p>
+          <p className="font-semibold text-text-primary">{t('plan.impact', lang)}</p>
           <p className="mt-0.5 text-teal">{impact}</p>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border-subtle pt-2.5">
-          <span className="font-medium text-text-primary">
-            {t(confidenceKey, lang)}
-          </span>
+          <span className="font-medium text-text-primary">{t(confidenceKey, lang)}</span>
           {evidenceLinks.length > 0 && (
             <div className="flex flex-wrap gap-3">
               {evidenceLinks.map((url, idx) => (
@@ -130,7 +119,10 @@ export function ImpactExplanation({
         )}
 
         <p className="flex items-start gap-1.5 text-[11px] text-text-muted">
-          <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber" aria-hidden="true" />
+          <ShieldAlert
+            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber"
+            aria-hidden="true"
+          />
           <span>{disclaimer ?? t('plan.disclaimer', lang)}</span>
         </p>
       </div>

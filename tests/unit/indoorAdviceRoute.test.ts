@@ -96,7 +96,11 @@ describe('POST /api/indoor-advice', () => {
 
     expect(res.status).toBe(200);
     const json = res.body as {
-      advice: { recommendedCADR: number; purifierStatus: string; ventilationWindow?: unknown };
+      advice: {
+        recommendedCADR: number;
+        purifierStatus: string;
+        ventilationWindow?: unknown;
+      };
     };
     expect(json.advice.recommendedCADR).toBe(80);
     expect(json.advice.purifierStatus).toBe('adequate');

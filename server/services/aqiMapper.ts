@@ -73,7 +73,8 @@ export function computeSubIndex(
   }
 
   // Extrapolate linearly above the highest breakpoint so Severe+ values remain ordered.
-  const top = table[table.length - 1]!;
+  const top = table[table.length - 1];
+  if (!top) return 0;
   const slope = (top.aqiHi - top.aqiLo) / (top.bpHi - top.bpLo);
   return Math.round(slope * (concentration - top.bpLo) + top.aqiLo);
 }

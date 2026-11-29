@@ -123,7 +123,9 @@ describe('Task 11 security, performance, and error hardening', () => {
       body: '{not-valid-json',
     });
     expect(badJson.status).toBe(400);
-    expect((badJson.body as { code: string }).code).toBe('VALIDATION_ERROR');
+    expect((badJson.body as { error: { code: string } }).error.code).toBe(
+      'VALIDATION_ERROR',
+    );
   });
 
   it('sanitizes HTML tags/control chars from request body and enforces rate limiting', async () => {
@@ -171,7 +173,8 @@ describe('Task 11 security, performance, and error hardening', () => {
       }),
     });
     expect(blocked.status).toBe(429);
-    expect((blocked.body as { code: string }).code).toBe('RATE_LIMITED');
+    expect((blocked.body as { error: { code: string } }).error.code).toBe('RATE_LIMITED');
+    expect(blocked.headers['retry-after']).toBeDefined();
   });
 
   it('falls back to stale cache on upstream timeout/error and exposes zero secrets in src/', async () => {

@@ -1,12 +1,5 @@
 import * as React from 'react';
-import {
-  Baby,
-  Pencil,
-  ShieldAlert,
-  Trash2,
-  User,
-  UserCheck,
-} from 'lucide-react';
+import { Baby, Pencil, ShieldAlert, Trash2, User, UserCheck } from 'lucide-react';
 import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type {
@@ -34,10 +27,7 @@ const AGE_ICONS: Record<AgeGroup, React.ComponentType<{ className?: string }>> =
   older_adult: UserCheck,
 };
 
-const SENSITIVITY_LABELS: Record<
-  HealthSensitivity,
-  { en: string; hi: string }
-> = {
+const SENSITIVITY_LABELS: Record<HealthSensitivity, { en: string; hi: string }> = {
   asthma: { en: 'Asthma', hi: 'अस्थमा' },
   copd: { en: 'COPD', hi: 'COPD' },
   heart_condition: { en: 'Heart condition', hi: 'हृदय रोग' },
@@ -68,14 +58,14 @@ export function HouseholdMemberCard({
     <article
       aria-label={displayName}
       className={cn(
-        'flex flex-col justify-between gap-3 rounded-card border border-border-subtle bg-surface-secondary p-4',
+        'flex flex-col justify-between gap-3 rounded-card border border-border-subtle bg-surface-primary p-4 shadow-card',
         className,
       )}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">
           <div
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control border border-border-default bg-surface-primary text-teal"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control border border-sage/60 bg-surface-mint text-teal"
             aria-hidden="true"
           >
             <AgeIcon className="h-5 w-5" />
@@ -124,11 +114,7 @@ export function HouseholdMemberCard({
             <Badge
               key={item}
               variant={isHighRisk ? 'warning' : 'neutral'}
-              icon={
-                isHighRisk ? (
-                  <ShieldAlert className="h-3 w-3" />
-                ) : undefined
-              }
+              icon={isHighRisk ? <ShieldAlert className="h-3 w-3" /> : undefined}
             >
               {SENSITIVITY_LABELS[item][lang]}
             </Badge>

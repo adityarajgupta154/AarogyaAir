@@ -31,9 +31,11 @@ const MOCK_OPENMETEO_PAYLOAD = {
 
 describe('openMeteo adapter', () => {
   it('normalizes current + hourly pollutants, retains US/EU AQI, and handles null fields safely', async () => {
-    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
-      new Response(JSON.stringify(MOCK_OPENMETEO_PAYLOAD), { status: 200 }),
-    );
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(
+        new Response(JSON.stringify(MOCK_OPENMETEO_PAYLOAD), { status: 200 }),
+      );
 
     const result = await fetchOpenMeteoAirQuality(28.59, 77.05, {
       fetchImpl: fetchMock,

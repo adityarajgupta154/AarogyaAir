@@ -3,11 +3,7 @@ import { ShieldAlert, Users } from 'lucide-react';
 import { AQI_CATEGORY_META } from '@/lib/aqiMeta';
 import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
-import type {
-  AdvisoryAudience,
-  CommunityAdvisory,
-  PreferredLanguage,
-} from '@/types';
+import type { AdvisoryAudience, CommunityAdvisory, PreferredLanguage } from '@/types';
 import { Badge } from '@/components/ui/Badge';
 import { ShareActions } from './ShareActions';
 
@@ -40,13 +36,13 @@ export function AdvisoryPreview({
     <section
       aria-label={`Community advisory preview for ${advisory.communityName}`}
       className={cn(
-        'space-y-4 rounded-panel border border-border-subtle bg-surface-secondary p-5 sm:p-6',
+        'space-y-4 rounded-panel border border-border-subtle bg-surface-primary p-5 shadow-card sm:p-6',
         className,
       )}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="text-base font-bold text-text-primary">
+          <h3 className="text-base font-bold text-text-heading">
             {advisory.communityName}
           </h3>
           <p className="text-xs text-text-muted">{advisory.locationLabel}</p>
@@ -57,12 +53,13 @@ export function AdvisoryPreview({
             {AUDIENCE_LABELS[advisory.audience][lang]}
           </Badge>
           <Badge variant={aqiMeta.badgeVariant}>
-            AQI {advisory.currentAqi} · {lang === 'hi' ? aqiMeta.labelHi : aqiMeta.labelEn}
+            AQI {advisory.currentAqi} ·{' '}
+            {lang === 'hi' ? aqiMeta.labelHi : aqiMeta.labelEn}
           </Badge>
         </div>
       </div>
 
-      <div className="rounded-control border border-border-default bg-surface-primary p-4">
+      <div className="rounded-control border border-border-subtle bg-surface-mint/40 p-4">
         <pre className="whitespace-pre-wrap break-words font-sans text-sm leading-relaxed text-text-primary">
           {advisory.advisoryText}
         </pre>

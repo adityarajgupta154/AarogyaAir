@@ -1,8 +1,5 @@
 import { z } from 'zod';
-import {
-  ACTION_IDS,
-  type RiskContext,
-} from '../../src/types/recommendation.js';
+import { ACTION_IDS, type RiskContext } from '../../src/types/recommendation.js';
 
 export const AIRecommendationSchema = z.object({
   actionId: z.enum(ACTION_IDS),
@@ -97,8 +94,25 @@ function hasFabricatedAirNumbers(text: string, allowed: Set<number>): boolean {
 }
 
 export type AIValidationResult =
-  | { valid: true; data: ValidatedAIResponse }
-  | { valid: false; reason: string };
+  { valid: true; data: ValidatedAIResponse } | { valid: false; reason: string };
+
+export function hasUnsafeMedicalClaims(text: string): boolean {
+  return UNSAFE_CLAIM_PATTERNS.some((pattern) => pattern.test(text));
+}
+
+export function validateTextAgainstRiskContext(
+  text: string,
+  riskContext: RiskContext,
+): { valid: true } | { valid: false; reason: string } {
+  if (hasUnsafeMedicalClaims(text)) {
+    return { valid: false, reason: 'unsafe_or_medical_claim' };
+  }
+  const allowedNumbers = collectAllowedAirNumbers(riskContext);
+  if (hasFabricatedAirNumbers(text, allowedNumbers)) {
+    return { valid: false, reason: 'fabricated_air_quality_number' };
+  }
+  return { valid: true };
+}
 
 export function validateAIResponse(
   raw: unknown,

@@ -10,6 +10,14 @@ import { ProfileProvider } from '../../src/context/ProfileContext.js';
 import OnboardingPage from '../../src/routes/Onboarding.js';
 import ProfilePage from '../../src/routes/Profile.js';
 import SettingsPage from '../../src/routes/Settings.js';
+import LandingPage from '../../src/routes/LandingPage.js';
+import { LoginPage, SignupPage } from '../../src/routes/AuthPages.js';
+import ExposurePage from '../../src/routes/Exposure.js';
+import SmartRoutesPage from '../../src/routes/SmartRoutes.js';
+import AlertsPage from '../../src/routes/Alerts.js';
+import SimulatorPage from '../../src/routes/Simulator.js';
+import VoiceAssistantPage from '../../src/routes/VoiceAssistant.js';
+import SchoolModePage from '../../src/routes/SchoolMode.js';
 import type { Recommendation } from '../../src/types/recommendation.js';
 
 function renderWithProviders(element: React.ReactElement): string {
@@ -94,5 +102,35 @@ describe('accessibility basics across core views', () => {
     const settingsHtml = renderWithProviders(React.createElement(SettingsPage));
     expect(settingsHtml).toContain('<h1');
     expect(settingsHtml).toContain('rel="noopener noreferrer"');
+  });
+
+  it('renders public LandingPage and Auth pages with clear headings, labels, and disclaimers', () => {
+    const landingHtml = renderWithProviders(React.createElement(LandingPage));
+    expect(landingHtml).toContain('Breathe Smarter. Live Better.');
+    expect(landingHtml).toContain('Illustrative Preview');
+    expect(landingHtml).toContain('Medical Disclaimer:');
+    expect(landingHtml).toContain('Available now');
+
+    const loginHtml = renderWithProviders(React.createElement(LoginPage));
+    expect(loginHtml).toContain('<h1');
+    expect(loginHtml).toContain('Email address');
+
+    const signupHtml = renderWithProviders(React.createElement(SignupPage));
+    expect(signupHtml).toContain('Create your AarogyaAir account');
+  });
+
+  it('renders all 6 new 2.1 modules with semantic headings and accessible structure', () => {
+    const pages = [
+      ExposurePage,
+      SmartRoutesPage,
+      AlertsPage,
+      SimulatorPage,
+      VoiceAssistantPage,
+      SchoolModePage,
+    ];
+    for (const PageComp of pages) {
+      const html = renderWithProviders(React.createElement(PageComp));
+      expect(html).toContain('<h1');
+    }
   });
 });

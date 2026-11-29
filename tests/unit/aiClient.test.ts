@@ -1,8 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import {
-  AiClientError,
-  createGeminiClient,
-} from '../../server/services/aiClient.js';
+import { AiClientError, createGeminiClient } from '../../server/services/aiClient.js';
 
 describe('aiClient (Gemini REST boundary)', () => {
   it('sends API key in header only and parses structured JSON output', async () => {
@@ -33,7 +30,9 @@ describe('aiClient (Gemini REST boundary)', () => {
     });
 
     expect(result).toEqual({ ok: true });
-    const [url, init] = fetchMock.mock.calls[0]!;
+    const firstCall = fetchMock.mock.calls[0];
+    if (!firstCall) throw new Error('Expected fetchMock call');
+    const [url, init] = firstCall;
     expect(String(url)).not.toContain('AIza_TEST_KEY_123');
     expect((init?.headers as Record<string, string>)['x-goog-api-key']).toBe(
       'AIza_TEST_KEY_123',

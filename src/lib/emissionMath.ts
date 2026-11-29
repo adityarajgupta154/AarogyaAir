@@ -30,7 +30,8 @@ export const EMISSION_FACTORS: Record<TransportMode, ModeFactor> = {
   public_transport: {
     co2eGramsPerKm: 40,
     fuelLitersPerKm: 0,
-    basisEn: 'Approx. public transit/metro factor: 40 g CO2e/passenger-km (published metro energy data).',
+    basisEn:
+      'Approx. public transit/metro factor: 40 g CO2e/passenger-km (published metro energy data).',
     basisHi: 'अनुमानित मेट्रो/सार्वजनिक परिवहन कारक: 40 g CO2e/यात्री-किमी।',
   },
   ev: {
@@ -87,12 +88,9 @@ export function calculateModeShiftEstimate(
   const suggestedKg = round2((sug.co2eGramsPerKm * distanceKm) / 1000);
   const savedKg = round2(Math.max(0, currentKg - suggestedKg));
 
-  const fuelSavedRaw =
-    (cur.fuelLitersPerKm - sug.fuelLitersPerKm) * distanceKm;
+  const fuelSavedRaw = (cur.fuelLitersPerKm - sug.fuelLitersPerKm) * distanceKm;
   const estimatedFuelSavedLiters =
-    cur.fuelLitersPerKm > 0 && fuelSavedRaw > 0
-      ? round2(fuelSavedRaw)
-      : undefined;
+    cur.fuelLitersPerKm > 0 && fuelSavedRaw > 0 ? round2(fuelSavedRaw) : undefined;
 
   const assumptions = [
     lang === 'hi' ? cur.basisHi : cur.basisEn,
@@ -153,6 +151,22 @@ export interface LowEmissionInput {
   lang?: PreferredLanguage;
 }
 
+function buildEmissionSafetyNote(
+  aqi: number,
+  aqiCategory: AqiCategory,
+  isHindi: boolean,
+): string | undefined {
+  if (aqi <= 200) return undefined;
+  if (aqi >= 401) {
+    return isHindi
+      ? `AQI ${aqi} (${aqiCategory}) है — पैदल व साइकिल विकल्प हटा दिए गए हैं। केवल आवश्यक होने पर ढका हुआ परिवहन चुनें या यात्रा टालें।`
+      : `Outdoor walking and cycling suppressed — AQI is ${aqi} (${aqiCategory.replace('_', ' ')}). Delay non-essential trips or use enclosed transit.`;
+  }
+  return isHindi
+    ? `AQI ${aqi} (${aqiCategory}) है — खुली पैदल/साइकिल यात्रा के बजाय ढका हुआ सार्वजनिक परिवहन या कारपूल चुनें।`
+    : `Walking and cycling suppressed — AQI is ${aqi} (${aqiCategory.replace('_', ' ')}). Prefer covered public transport or carpooling.`;
+}
+
 export function suggestLowEmissionAlternatives(
   input: LowEmissionInput,
 ): LowEmissionResult {
@@ -161,31 +175,16 @@ export function suggestLowEmissionAlternatives(
   }
 
   const lang = input.lang ?? 'en';
-  const aqi = input.currentAqi;
-  const outdoorSafe = aqi <= 200;
-
-  let safetyNote: string | undefined;
-  if (!outdoorSafe) {
-    if (aqi >= 401) {
-      safetyNote =
-        lang === 'hi'
-          ? `AQI ${aqi} (${input.aqiCategory}) है — पैदल व साइकिल विकल्प हटा दिए गए हैं। केवल आवश्यक होने पर ढका हुआ परिवहन चुनें या यात्रा टालें।`
-          : `Outdoor walking and cycling suppressed — AQI is ${aqi} (${input.aqiCategory.replace('_', ' ')}). Delay non-essential trips or use enclosed transit.`;
-    } else {
-      safetyNote =
-        lang === 'hi'
-          ? `AQI ${aqi} (${input.aqiCategory}) है — खुली पैदल/साइकिल यात्रा के बजाय ढका हुआ सार्वजनिक परिवहन या कारपूल चुनें।`
-          : `Walking and cycling suppressed — AQI is ${aqi} (${input.aqiCategory.replace('_', ' ')}). Prefer covered public transport or carpooling.`;
-    }
-  }
+  const outdoorSafe = input.currentAqi <= 200;
+  const safetyNote = buildEmissionSafetyNote(
+    input.currentAqi,
+    input.aqiCategory,
+    lang === 'hi',
+  );
 
   const candidateModes: TransportMode[] = [];
-  if (outdoorSafe && input.distanceKm <= 2.5) {
-    candidateModes.push('walking');
-  }
-  if (outdoorSafe && input.distanceKm <= 8) {
-    candidateModes.push('cycling');
-  }
+  if (outdoorSafe && input.distanceKm <= 2.5) candidateModes.push('walking');
+  if (outdoorSafe && input.distanceKm <= 8) candidateModes.push('cycling');
   candidateModes.push('public_transport', 'carpool', 'ev');
 
   const currentFactor = EMISSION_FACTORS[input.currentMode].co2eGramsPerKm;
@@ -206,7 +205,11 @@ export function suggestLowEmissionAlternatives(
     );
 
   // If user already uses a very clean mode (e.g., walking/cycling/EV), still provide safe enclosed fallback when AQI is poor.
-  if (alternatives.length === 0 && !outdoorSafe && input.currentMode !== 'public_transport') {
+  if (
+    alternatives.length === 0 &&
+    !outdoorSafe &&
+    input.currentMode !== 'public_transport'
+  ) {
     alternatives.push(
       calculateModeShiftEstimate(
         input.currentMode,

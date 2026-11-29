@@ -54,14 +54,14 @@ export function Slider({
         aria-labelledby={labelId}
         className="relative flex min-h-[44px] w-full touch-none select-none items-center"
       >
-        <SliderPrimitive.Track className="relative h-2 w-full grow overflow-hidden rounded-full bg-surface-primary border border-border-subtle">
+        <SliderPrimitive.Track className="relative h-2 w-full grow overflow-hidden rounded-full bg-mint-fresh border border-border-subtle">
           <SliderPrimitive.Range className="absolute h-full bg-teal" />
         </SliderPrimitive.Track>
         <SliderPrimitive.Thumb
           aria-label={label}
           aria-valuetext={`${currentValue}${unit ? ` ${unit}` : ''}`}
           className={cn(
-            'block h-5 w-5 rounded-full border-2 border-teal bg-surface-base transition-transform duration-fast ease-calm',
+            'block h-5 w-5 rounded-full border-2 border-teal bg-surface-primary shadow-sm transition-transform duration-fast ease-calm',
             'hover:scale-110',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 focus-visible:ring-offset-surface-base',
             'disabled:pointer-events-none disabled:opacity-50',

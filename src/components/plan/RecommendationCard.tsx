@@ -1,18 +1,8 @@
 import * as React from 'react';
-import {
-  Bike,
-  Car,
-  HeartPulse,
-  Home,
-  SunMedium,
-} from 'lucide-react';
+import { Bike, Car, HeartPulse, Home, SunMedium } from 'lucide-react';
 import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
-import type {
-  PreferredLanguage,
-  Recommendation,
-  RecommendationCategory,
-} from '@/types';
+import type { PreferredLanguage, Recommendation, RecommendationCategory } from '@/types';
 import { Badge, type BadgeVariant } from '@/components/ui/Badge';
 import { ImpactExplanation } from './ImpactExplanation';
 
@@ -78,25 +68,20 @@ export function RecommendationCard({
     <article
       aria-label={`${recommendation.timeWindow}: ${recommendation.title}`}
       className={cn(
-        'rounded-card border bg-surface-secondary p-4 sm:p-5 transition-colors duration-fast ease-calm',
+        'rounded-card border bg-surface-primary p-4 shadow-card sm:p-5 transition-colors duration-fast ease-calm',
         isActiveNow
-          ? 'border-teal/60 bg-surface-elevated'
-          : 'border-border-subtle hover:border-border-default',
+          ? 'border-teal bg-surface-mint/60'
+          : 'border-border-subtle hover:border-border-strong',
         className,
       )}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge
-            variant={cat.variant}
-            icon={<CategoryIcon className="h-3.5 w-3.5" />}
-          >
+          <Badge variant={cat.variant} icon={<CategoryIcon className="h-3.5 w-3.5" />}>
             {lang === 'hi' ? cat.labelHi : cat.labelEn}
           </Badge>
           {isActiveNow && (
-            <Badge variant="safe">
-              {lang === 'hi' ? 'अभी सक्रिय' : 'Active now'}
-            </Badge>
+            <Badge variant="safe">{lang === 'hi' ? 'अभी सक्रिय' : 'Active now'}</Badge>
           )}
         </div>
 

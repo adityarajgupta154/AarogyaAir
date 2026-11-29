@@ -5,10 +5,7 @@ import { useAirQuality } from '@/hooks/useAirQuality';
 
 export default function EmissionsPage(): React.ReactElement {
   const { profile, lang } = useProfile();
-  const airQuery = useAirQuality(
-    profile?.location.latitude,
-    profile?.location.longitude,
-  );
+  const airQuery = useAirQuality(profile?.location.latitude, profile?.location.longitude);
 
   const currentAqi = airQuery.data?.current.aqi ?? 285;
   const aqiCategory = airQuery.data?.current.aqiCategory ?? 'poor';
@@ -26,11 +23,7 @@ export default function EmissionsPage(): React.ReactElement {
         </p>
       </header>
 
-      <LowEmissionChoices
-        currentAqi={currentAqi}
-        aqiCategory={aqiCategory}
-        lang={lang}
-      />
+      <LowEmissionChoices currentAqi={currentAqi} aqiCategory={aqiCategory} lang={lang} />
     </div>
   );
 }

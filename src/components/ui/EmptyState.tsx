@@ -24,12 +24,12 @@ export function EmptyState({
     <section
       aria-label={title}
       className={cn(
-        'flex flex-col items-center justify-center rounded-card border border-dashed border-border-default bg-surface-primary/70 px-6 py-10 text-center',
+        'flex flex-col items-center justify-center rounded-panel border border-dashed border-border-default bg-surface-primary px-6 py-12 text-center shadow-card',
         className,
       )}
     >
       <div
-        className="mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-border-subtle bg-surface-secondary text-teal"
+        className="mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-sage/60 bg-surface-mint text-teal"
         aria-hidden="true"
       >
         {icon ?? <Wind className="h-6 w-6" />}

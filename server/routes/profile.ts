@@ -1,57 +1,12 @@
 import { Router } from 'express';
-import { z } from 'zod';
-import type { ApiError } from '../../src/types/recommendation.js';
-import {
-  defaultProfileStore,
-  type ProfileRepository,
-} from '../store/profileStore.js';
-
-const SensitivityEnum = z.enum([
-  'asthma',
-  'copd',
-  'heart_condition',
-  'pregnancy',
-  'allergies',
-  'none',
-]);
-
-const MemberSchema = z
-  .object({
-    id: z.string().trim().min(1).max(64).optional(),
-    ageGroup: z.enum(['child', 'adult', 'older_adult']),
-    sensitivity: z
-      .array(SensitivityEnum)
-      .min(1)
-      .refine(
-        (items) => !(items.includes('none') && items.length > 1),
-        'Sensitivity "none" cannot be combined with other sensitivities.',
-      ),
-    outdoorExposure: z.enum(['low', 'medium', 'high']),
-  })
-  .strict();
-
-const CreateProfileSchema = z
-  .object({
-    location: z.object({
-      label: z.string().trim().min(1).max(200),
-      latitude: z.number().finite().min(-90).max(90),
-      longitude: z.number().finite().min(-180).max(180),
-    }),
-    members: z.array(MemberSchema).min(1).max(10),
-    schoolOrWorkTime: z
-      .string()
-      .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
-      .optional(),
-    availableResources: z.object({
-      hepaPurifier: z.boolean(),
-      n95Masks: z.boolean(),
-      car: z.boolean(),
-      publicTransportAccess: z.boolean(),
-    }),
-    preferredLanguage: z.enum(['en', 'hi']),
-    consentGiven: z.boolean(),
-  })
-  .strict();
+import { CreateProfileContractSchema } from '../../src/contracts/api.js';
+import { getCallerUid } from '../middleware/auth.js';
+import { sendApiError } from '../middleware/errorHandler.js';
+import { defaultAlertStore } from '../store/alertStore.js';
+import { defaultExposureStore } from '../store/exposureStore.js';
+import { defaultInstitutionStore } from '../store/institutionStore.js';
+import { defaultProfileStore, type ProfileRepository } from '../store/profileStore.js';
+import { defaultScenarioStore } from '../store/scenarioStore.js';
 
 export function createProfileRouter(
   store: ProfileRepository = defaultProfileStore,
@@ -59,27 +14,26 @@ export function createProfileRouter(
   const router = Router();
 
   router.post('/', (req, res) => {
-    const parsed = CreateProfileSchema.safeParse(req.body);
+    const parsed = CreateProfileContractSchema.safeParse(req.body);
     if (!parsed.success) {
-      const errorBody: ApiError = {
-        error: 'Invalid household profile details.',
-        code: 'VALIDATION_ERROR',
-      };
-      res.status(400).json(errorBody);
+      sendApiError(res, 400, 'VALIDATION_ERROR', 'Invalid household profile details.');
       return;
     }
 
     if (!parsed.data.consentGiven) {
-      const errorBody: ApiError = {
-        error: 'Explicit consent is required before storing health-related profile data.',
-        code: 'CONSENT_REQUIRED',
-      };
-      res.status(400).json(errorBody);
+      sendApiError(
+        res,
+        400,
+        'CONSENT_REQUIRED',
+        'Explicit consent is required before storing health-related profile data.',
+      );
       return;
     }
 
+    const callerUid = getCallerUid(req);
     const profile = store.create({
       ...parsed.data,
+      ownerUid: callerUid,
       members: parsed.data.members.map((m, idx) => ({
         ...m,
         id: m.id ?? `member_${idx + 1}`,
@@ -89,29 +43,44 @@ export function createProfileRouter(
     res.status(201).json({ profile });
   });
 
+  router.delete('/account', (req, res) => {
+    const callerUid = getCallerUid(req);
+    const profilesRemoved = store.deleteByOwner(callerUid);
+    const activitiesRemoved = defaultExposureStore.deleteByOwner(callerUid);
+    const alertsRemoved = defaultAlertStore.deleteByOwner(callerUid);
+    const scenariosRemoved = defaultScenarioStore.deleteByOwner(callerUid);
+    const institutionsTouched = defaultInstitutionStore.removeUserReferences(callerUid);
+
+    res.json({
+      deleted: true,
+      purged: {
+        profilesRemoved,
+        activitiesRemoved,
+        alertsRemoved,
+        scenariosRemoved,
+        institutionsTouched,
+      },
+    });
+  });
+
   router.get('/:id', (req, res) => {
     const profile = store.findById(req.params.id);
-    if (!profile) {
-      const errorBody: ApiError = {
-        error: 'Profile not found.',
-        code: 'PROFILE_NOT_FOUND',
-      };
-      res.status(404).json(errorBody);
+    const callerUid = getCallerUid(req);
+    if (!profile || (profile.ownerUid && profile.ownerUid !== callerUid)) {
+      sendApiError(res, 404, 'PROFILE_NOT_FOUND', 'Profile not found.');
       return;
     }
     res.json({ profile });
   });
 
   router.delete('/:id', (req, res) => {
-    const deleted = store.delete(req.params.id);
-    if (!deleted) {
-      const errorBody: ApiError = {
-        error: 'Profile not found.',
-        code: 'PROFILE_NOT_FOUND',
-      };
-      res.status(404).json(errorBody);
+    const existing = store.findById(req.params.id);
+    const callerUid = getCallerUid(req);
+    if (!existing || (existing.ownerUid && existing.ownerUid !== callerUid)) {
+      sendApiError(res, 404, 'PROFILE_NOT_FOUND', 'Profile not found.');
       return;
     }
+    store.delete(req.params.id);
     res.json({ deleted: true });
   });
 

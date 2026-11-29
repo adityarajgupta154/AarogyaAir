@@ -7,9 +7,7 @@ import { VentilationAdvisor } from '../../src/components/indoor/VentilationAdvis
 
 describe('indoor UI components accessibility and localization', () => {
   it('renders PurifierSizer with visible form labels, CADR visual, and Hindi copy', () => {
-    const html = renderToStaticMarkup(
-      React.createElement(PurifierSizer, { lang: 'hi' }),
-    );
+    const html = renderToStaticMarkup(React.createElement(PurifierSizer, { lang: 'hi' }));
     expect(html).toContain('<label');
     expect(html).toContain('80 CFM');
     expect(html).toContain('ओज़ोन');

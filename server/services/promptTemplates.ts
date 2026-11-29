@@ -1,7 +1,4 @@
-import {
-  ACTION_IDS,
-  type RiskContext,
-} from '../../src/types/recommendation.js';
+import { ACTION_IDS, type RiskContext } from '../../src/types/recommendation.js';
 
 export function buildSystemPrompt(): string {
   return [

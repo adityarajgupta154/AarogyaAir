@@ -1,11 +1,5 @@
 export type AqiCategory =
-  | 'good'
-  | 'satisfactory'
-  | 'moderate'
-  | 'poor'
-  | 'very_poor'
-  | 'severe'
-  | 'severe_plus';
+  'good' | 'satisfactory' | 'moderate' | 'poor' | 'very_poor' | 'severe' | 'severe_plus';
 
 export type GrapStage = 'stage_1' | 'stage_2' | 'stage_3' | 'stage_4';
 

@@ -28,19 +28,15 @@ export function Modal({
 
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
-      {trigger && (
-        <DialogPrimitive.Trigger asChild>{trigger}</DialogPrimitive.Trigger>
-      )}
+      {trigger && <DialogPrimitive.Trigger asChild>{trigger}</DialogPrimitive.Trigger>}
 
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay
-          className="fixed inset-0 z-50 bg-black/75 transition-opacity duration-base ease-calm"
-        />
+        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-[#124E49]/35 backdrop-blur-[2px] transition-opacity duration-base ease-calm" />
         <DialogPrimitive.Content
           aria-describedby={description ? descId : undefined}
           className={cn(
             'fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2',
-            'rounded-panel border border-border-default bg-surface-primary p-6 text-text-primary shadow-elevated',
+            'rounded-panel border border-border-subtle bg-surface-primary p-6 text-text-primary shadow-elevated',
             'focus-visible:outline-none',
             className,
           )}

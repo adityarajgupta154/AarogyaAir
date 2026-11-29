@@ -1,70 +1,81 @@
 /* ==========================================================================
-   AarogyaAir — Calm Command Center Design Tokens
-   Winter-urban dark palette: Deep Indigo, Mist Grey, Amber, Clean Teal.
-   Every surface + text pairing meets WCAG 2.2 AA (>= 4.5:1 normal, >= 3:1 UI).
+   AarogyaAir 2.1 — Environmental Wellness Light Design Tokens
+   Calm light palette (#F7FAF8 canvas, #FFFFFF surfaces, #176B63 Forest Teal,
+   #124E49 Deep Evergreen, #EAF4EF Soft Mint, #EAF3F8 Soft Sky).
+   Every surface + text pairing is calibrated for WCAG 2.2 AA contrast.
    ========================================================================== */
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
   /* ── Primary & Secondary Surfaces ─────────────────────────────────────── */
-  --surface-base: #0b0f1e;         /* Deep winter night ground */
-  --surface-primary: #11162a;      /* Deep indigo primary shell */
-  --surface-secondary: #1a2136;    /* Mist grey secondary panels & cards */
-  --surface-elevated: #222b44;     /* Elevated mist slate for nested surfaces */
-  --surface-interactive: #2a3452;  /* Hover / active control surface */
-  --surface-overlay: rgba(7, 10, 22, 0.78);
+  --surface-base: #F7FAF8;         /* Calm off-white mint-tinted page canvas */
+  --surface-primary: #FFFFFF;      /* Crisp card & shell surface */
+  --surface-secondary: #FFFFFF;    /* Clean white secondary card surface */
+  --surface-mint: #EAF4EF;         /* Soft mint highlight panels */
+  --surface-sky: #EAF3F8;          /* Soft sky secondary info panels */
+  --surface-elevated: #F1F7F4;     /* Subtle sage-tinted nested container */
+  --surface-interactive: #DCECE4;  /* Hover / active control surface */
+  --surface-overlay: rgba(24, 42, 46, 0.42);
 
-  /* ── Borders (crisp 1px separation, no neon glows) ────────────────────── */
-  --border-subtle: #2b3554;
-  --border-default: #39466d;
-  --border-strong: #516294;
+  /* ── Borders (crisp 1px separation, never harsh) ──────────────────────── */
+  --border-subtle: #DCE7E2;
+  --border-default: #C7D8D1;
+  --border-strong: #9CB5AA;
 
-  /* ── Typography Colors (tinted from indigo-mist, >= 4.5:1 on surfaces) ── */
-  --text-primary: #f2f5fa;         /* High-contrast off-white (~15.5:1 on primary) */
-  --text-secondary: #bcc6da;       /* Tinted mist off-white (~8.5:1 on secondary) */
-  --text-muted: #93a0bc;           /* Tinted metadata text (~5.4:1 on secondary) */
-  --text-on-teal: #051614;         /* Dark ink on bright teal (~10.9:1) */
-  --text-on-amber: #1b1102;        /* Dark ink on bright amber (~11.4:1) */
+  /* ── Typography Colors (>= 4.5:1 normal text on light surfaces) ────────── */
+  --text-primary: #24343A;         /* Main text (~12.6:1 on #FFFFFF) */
+  --text-heading: #124E49;         /* Deep evergreen headings (~9.6:1 on #FFFFFF) */
+  --text-secondary: #53666B;       /* Supporting text (~5.8:1 on #FFFFFF) */
+  --text-muted: #55676C;           /* Metadata / caption (>= 4.65:1 even on #EAF4EF mint/elevated) */
+  --text-on-teal: #FFFFFF;         /* Crisp white ink on Forest Teal (~6.3:1) */
+  --text-on-amber: #3A2702;        /* Deep warm ink on Soft Amber (#E8B95D) */
 
-  /* ── Semantic Accents ─────────────────────────────────────────────────── */
-  --accent-teal: #2dd4bf;          /* Clean teal — safe windows & positive actions */
-  --accent-teal-solid: #14b8a6;
-  --accent-teal-surface: rgba(45, 212, 191, 0.13);
+  /* ── Brand & Semantic Accents ─────────────────────────────────────────── */
+  --accent-teal: #176B63;          /* Forest teal — primary CTA & focus */
+  --accent-teal-solid: #124E49;    /* Deep evergreen — strong emphasis */
+  --accent-teal-surface: #EAF4EF;  /* Soft mint tint */
+  --accent-sage: #A8C7B5;          /* Sage supporting border/accent */
+  --accent-mint-fresh: #D4E9DE;    /* Fresh mint soft highlight */
+  --accent-coral: #E58A62;         /* Warm coral secondary accent */
 
-  --accent-amber: #fbbf24;         /* Amber — caution & pollution emphasis */
-  --accent-amber-solid: #d97706;
-  --accent-amber-surface: rgba(251, 191, 36, 0.13);
+  --accent-amber: #946200;         /* Contrast-safe amber text/icons (>= 5.0:1) */
+  --accent-amber-fill: #E8B95D;    /* Soft amber button/indicator fill */
+  --accent-amber-solid: #B7791F;
+  --accent-amber-surface: #FDF6E6;
 
-  --accent-severe: #fb7185;        /* Coral-rose — Severe / Severe+ alert only */
-  --accent-severe-solid: #e11d48;
-  --accent-severe-surface: rgba(251, 113, 133, 0.14);
+  --accent-severe: #9F3836;        /* Error / Severe alert (>= 5.4:1 on #FBEAEA & #FFF) */
+  --accent-severe-solid: #993735;
+  --accent-severe-surface: #FBEAEA;
 
-  --accent-info: #7dd3fc;          /* Clear winter sky — informational cues */
-  --accent-info-surface: rgba(125, 211, 252, 0.12);
+  --accent-success: #287A58;       /* Verified success (>= 5.1:1 on white) */
+  --accent-success-surface: #E8F5EE;
+
+  --accent-info: #1E5F7A;          /* Contrast-safe sky-blue text/icons */
+  --accent-info-surface: #EAF3F8;  /* Soft sky surface */
 
   /* ── Focus Ring ───────────────────────────────────────────────────────── */
-  --focus-ring: #2dd4bf;
-  --focus-ring-offset: #0b0f1e;
+  --focus-ring: #176B63;
+  --focus-ring-offset: #F7FAF8;
 
-  /* ── AQI Category Colors (ALWAYS paired with text + icon) ──────────────── */
-  --aqi-good: #2dd4bf;             /* Clean teal */
-  --aqi-satisfactory: #5eead4;     /* Soft teal */
-  --aqi-moderate: #facc15;         /* Soft yellow */
-  --aqi-poor: #fbbf24;             /* Amber */
-  --aqi-very-poor: #fb923c;        /* Deep amber-orange */
-  --aqi-severe: #fb7185;           /* Coral-rose */
-  --aqi-severe-plus: #f43f5e;      /* Deep rose */
+  /* ── AQI Category Colors (ALWAYS paired with text label + icon) ───────── */
+  --aqi-good: #287A58;             /* Success green */
+  --aqi-satisfactory: #176B63;     /* Forest teal */
+  --aqi-moderate: #B7791F;         /* Warm ochre */
+  --aqi-poor: #C8641E;             /* Burnt amber-orange */
+  --aqi-very-poor: #C2410C;        /* Deep rust orange */
+  --aqi-severe: #B94A48;           /* Crimson alert */
+  --aqi-severe-plus: #8E2430;      /* Deep maroon severe+ */
 
   /* ── Radii ────────────────────────────────────────────────────────────── */
   --radius-control: 10px;
-  --radius-card: 14px;
-  --radius-panel: 16px;
+  --radius-card: 16px;
+  --radius-panel: 20px;
   --radius-pill: 9999px;
 
-  /* ── Elevation (directional soft depth, never neon halo) ──────────────── */
-  --shadow-card: 0 4px 16px -2px rgba(4, 7, 18, 0.45);
-  --shadow-elevated: 0 12px 32px -4px rgba(3, 5, 14, 0.65);
+  /* ── Elevation (airy subtle depth on light ground) ────────────────────── */
+  --shadow-card: 0 1px 3px rgba(18, 78, 73, 0.05), 0 6px 18px -6px rgba(18, 78, 73, 0.07);
+  --shadow-elevated: 0 12px 32px -8px rgba(18, 78, 73, 0.14), 0 2px 8px -2px rgba(18, 78, 73, 0.06);
 
   /* ── Motion ───────────────────────────────────────────────────────────── */
   --ease-calm: cubic-bezier(0.16, 1, 0.3, 1);

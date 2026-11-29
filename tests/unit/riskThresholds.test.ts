@@ -2,10 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { computeSubIndex } from '../../server/services/aqiMapper.js';
 import { calculateIndoorAirAdvice } from '../../server/services/purifierSizing.js';
 import { buildRiskContext } from '../../server/services/riskEngine.js';
-import type {
-  AirQualitySnapshot,
-  HourlyAirQuality,
-} from '../../src/types/airQuality.js';
+import type { AirQualitySnapshot, HourlyAirQuality } from '../../src/types/airQuality.js';
 import type { HouseholdProfile } from '../../src/types/household.js';
 
 const BASE_ADULT: HouseholdProfile = {
@@ -68,8 +65,20 @@ describe('PM2.5 risk thresholds, sensitive-group adjustments, and edge cases', (
   it('tightens thresholds for pregnancy, cardiac, COPD, and high-exposure members at Moderate AQI', () => {
     const moderateAir = makeAir(140, 72);
     const forecastWith120: HourlyAirQuality[] = [
-      { time: '2026-11-29T08:00:00+05:30', pm25: 75, pm10: 140, aqi: 145, aqiCategory: 'moderate' },
-      { time: '2026-11-29T13:00:00+05:30', pm25: 65, pm10: 120, aqi: 120, aqiCategory: 'moderate' },
+      {
+        time: '2026-11-29T08:00:00+05:30',
+        pm25: 75,
+        pm10: 140,
+        aqi: 145,
+        aqiCategory: 'moderate',
+      },
+      {
+        time: '2026-11-29T13:00:00+05:30',
+        pm25: 65,
+        pm10: 120,
+        aqi: 120,
+        aqiCategory: 'moderate',
+      },
     ];
 
     // Healthy adult: threshold is 150, so both 145 and 120 qualify (avg 133) and no outdoor limit triggers
@@ -146,18 +155,49 @@ describe('PM2.5 risk thresholds, sensitive-group adjustments, and edge cases', (
 
     // 1. Past clean hour ignored when future hours are polluted
     const pastCleanOnly: HourlyAirQuality[] = [
-      { time: '2026-11-29T08:00:00+05:30', pm25: 20, pm10: 40, aqi: 40, aqiCategory: 'good' },
-      { time: '2026-11-29T11:00:00+05:30', pm25: 130, pm10: 250, aqi: 308, aqiCategory: 'very_poor' },
+      {
+        time: '2026-11-29T08:00:00+05:30',
+        pm25: 20,
+        pm10: 40,
+        aqi: 40,
+        aqiCategory: 'good',
+      },
+      {
+        time: '2026-11-29T11:00:00+05:30',
+        pm25: 130,
+        pm10: 250,
+        aqi: 308,
+        aqiCategory: 'very_poor',
+      },
     ];
     expect(
-      buildRiskContext(makeAir(300, 120), pastCleanOnly, childProfile, now).nextSafeWindow,
+      buildRiskContext(makeAir(300, 120), pastCleanOnly, childProfile, now)
+        .nextSafeWindow,
     ).toBeUndefined();
 
     // 2. Single clean future hour
     const singleHour: HourlyAirQuality[] = [
-      { time: '2026-11-29T11:00:00+05:30', pm25: 130, pm10: 250, aqi: 308, aqiCategory: 'very_poor' },
-      { time: '2026-11-29T13:00:00+05:30', pm25: 42, pm10: 80, aqi: 70, aqiCategory: 'satisfactory' },
-      { time: '2026-11-29T14:00:00+05:30', pm25: 140, pm10: 260, aqi: 315, aqiCategory: 'very_poor' },
+      {
+        time: '2026-11-29T11:00:00+05:30',
+        pm25: 130,
+        pm10: 250,
+        aqi: 308,
+        aqiCategory: 'very_poor',
+      },
+      {
+        time: '2026-11-29T13:00:00+05:30',
+        pm25: 42,
+        pm10: 80,
+        aqi: 70,
+        aqiCategory: 'satisfactory',
+      },
+      {
+        time: '2026-11-29T14:00:00+05:30',
+        pm25: 140,
+        pm10: 260,
+        aqi: 315,
+        aqiCategory: 'very_poor',
+      },
     ];
     expect(
       buildRiskContext(makeAir(300, 120), singleHour, childProfile, now).nextSafeWindow,
@@ -169,8 +209,20 @@ describe('PM2.5 risk thresholds, sensitive-group adjustments, and edge cases', (
 
     // 3. All future hours clean
     const allClean: HourlyAirQuality[] = [
-      { time: '2026-11-29T11:00:00+05:30', pm25: 20, pm10: 40, aqi: 40, aqiCategory: 'good' },
-      { time: '2026-11-29T12:00:00+05:30', pm25: 25, pm10: 45, aqi: 50, aqiCategory: 'good' },
+      {
+        time: '2026-11-29T11:00:00+05:30',
+        pm25: 20,
+        pm10: 40,
+        aqi: 40,
+        aqiCategory: 'good',
+      },
+      {
+        time: '2026-11-29T12:00:00+05:30',
+        pm25: 25,
+        pm10: 45,
+        aqi: 50,
+        aqiCategory: 'good',
+      },
     ];
     expect(
       buildRiskContext(makeAir(210, 95), allClean, childProfile, now).nextSafeWindow,

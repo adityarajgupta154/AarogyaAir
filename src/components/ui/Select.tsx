@@ -46,10 +46,7 @@ export function Select({
 
   return (
     <div className={cn('flex flex-col gap-1.5', className)}>
-      <label
-        htmlFor={triggerId}
-        className="text-sm font-medium text-text-primary"
-      >
+      <label htmlFor={triggerId} className="text-sm font-medium text-text-primary">
         {label}
         {required && (
           <span className="ml-1 text-amber" aria-hidden="true">
@@ -75,9 +72,7 @@ export function Select({
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 focus-visible:ring-offset-surface-base',
             'disabled:cursor-not-allowed disabled:opacity-50',
             'data-[placeholder]:text-text-muted',
-            error
-              ? 'border-severe'
-              : 'border-border-default hover:border-border-strong',
+            error ? 'border-severe' : 'border-border-default hover:border-border-strong',
           )}
         >
           <SelectPrimitive.Value placeholder={placeholder} />
@@ -91,7 +86,7 @@ export function Select({
             position="popper"
             sideOffset={6}
             className={cn(
-              'z-50 max-h-64 min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-control border border-border-default bg-surface-elevated text-text-primary shadow-elevated',
+              'z-50 max-h-64 min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-control border border-border-default bg-surface-primary text-text-primary shadow-elevated',
             )}
           >
             <SelectPrimitive.Viewport className="p-1">
@@ -111,9 +106,7 @@ export function Select({
                       <Check className="h-4 w-4 text-teal" aria-hidden="true" />
                     </SelectPrimitive.ItemIndicator>
                   </span>
-                  <SelectPrimitive.ItemText>
-                    {option.label}
-                  </SelectPrimitive.ItemText>
+                  <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
                 </SelectPrimitive.Item>
               ))}
             </SelectPrimitive.Viewport>

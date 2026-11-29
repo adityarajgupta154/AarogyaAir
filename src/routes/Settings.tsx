@@ -1,16 +1,22 @@
 import * as React from 'react';
-import { ExternalLink, Lock, Trash2 } from 'lucide-react';
+import { ExternalLink, Lock, LogOut, Trash2, UserCheck } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import {
+  Badge,
   Button,
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-  Modal,
   Select,
   useToast,
 } from '@/components/ui';
+import { useAuth } from '@/context/AuthContext';
 import { useProfile } from '@/context/ProfileContext';
+import {
+  DeleteAccountModal,
+  DeleteProfileModal,
+} from '@/features/settings/SettingsModals';
 import type { PreferredLanguage } from '@/types';
 
 const SOURCES = [
@@ -24,46 +30,182 @@ const SOURCES = [
     label: 'US EPA Guide to Air Cleaners in the Home',
     url: 'https://www.epa.gov/indoor-air-quality-iaq/guide-air-cleaners-home',
   },
-  { label: 'Open-Meteo Air Quality API', url: 'https://open-meteo.com/en/docs/air-quality-api' },
+  {
+    label: 'Open-Meteo Air Quality API',
+    url: 'https://open-meteo.com/en/docs/air-quality-api',
+  },
 ];
 
+const SETTINGS_COPY = {
+  en: {
+    title: 'Settings & Privacy',
+    subtitle:
+      'Manage language preference, cached data, consent, and authoritative standards.',
+    acctTitle: 'Account & Authentication',
+    guestLabel: 'Guest / Local Demo Session',
+    signOut: 'Sign out',
+    delAcct: 'Delete account',
+    signInLink: 'Sign in or create account',
+    langTitle: 'Language',
+    prefLang: 'Preferred language',
+    privacyTitle: 'Privacy & AI Data Safeguards',
+    privacyBody:
+      'Your names, exact home addresses, and phone numbers are never collected or sent to any AI model.',
+    clearCache: 'Clear cached air data',
+    delProfile: 'Delete household profile',
+    sourcesTitle: 'Authoritative References',
+    cacheCleared: 'Local air-quality cache cleared',
+    profDeleted: 'Profile deleted',
+    acctDeleted: 'Account deleted',
+  },
+  hi: {
+    title: 'सेटिंग्स और गोपनीयता',
+    subtitle: 'भाषा प्राथमिकता, डेटा गोपनीयता नियम और आधिकारिक स्वास्थ्य स्रोत प्रबंधित करें।',
+    acctTitle: 'खाता और प्रमाणन',
+    guestLabel: 'अतिथि डेमो सत्र',
+    signOut: 'साइन आउट',
+    delAcct: 'खाता हटाएँ',
+    signInLink: 'साइन इन या खाता बनाएँ',
+    langTitle: 'भाषा',
+    prefLang: 'पसंदीदा भाषा',
+    privacyTitle: 'गोपनीयता और AI डेटा सीमाएँ',
+    privacyBody:
+      'आपका नाम, घर का सटीक पता या फ़ोन नंबर कभी एकत्र या AI मॉडल को नहीं भेजा जाता।',
+    clearCache: 'कैश साफ़ करें',
+    delProfile: 'प्रोफ़ाइल हटाएँ',
+    sourcesTitle: 'आधिकारिक संदर्भ स्रोत',
+    cacheCleared: 'स्थानीय कैश साफ़ हो गया',
+    profDeleted: 'प्रोफ़ाइल हटाई गई',
+    acctDeleted: 'खाता हटाया गया',
+  },
+} as const;
+
+function AccountCard({
+  lang,
+  email,
+  isConfigured,
+  onLogout,
+  onOpenDelete,
+}: {
+  lang: PreferredLanguage;
+  email: string | null;
+  isConfigured: boolean;
+  onLogout: () => void;
+  onOpenDelete: () => void;
+}): React.ReactElement {
+  const c = SETTINGS_COPY[lang];
+  return (
+    <Card surface="secondary">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <UserCheck className="h-4 w-4 text-teal" aria-hidden="true" />
+          <span>{c.acctTitle}</span>
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-3 text-sm text-text-secondary">
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant={email !== null ? 'safe' : 'info'}>
+            {email !== null ? email || 'Signed in' : c.guestLabel}
+          </Badge>
+          <span className="text-xs text-text-muted">
+            {isConfigured
+              ? 'Firebase Auth active (aarogyaair-8e41a)'
+              : 'Firebase API key not set in env'}
+          </span>
+        </div>
+        <div className="flex flex-wrap gap-3 pt-1">
+          {email !== null ? (
+            <>
+              <Button variant="secondary" size="sm" onClick={onLogout}>
+                <LogOut className="h-4 w-4" aria-hidden="true" />
+                <span>{c.signOut}</span>
+              </Button>
+              <Button variant="danger" size="sm" onClick={onOpenDelete}>
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
+                <span>{c.delAcct}</span>
+              </Button>
+            </>
+          ) : (
+            <Link to="/login">
+              <Button variant="secondary" size="sm">
+                {c.signInLink}
+              </Button>
+            </Link>
+          )}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function SourcesReferenceCard({ lang }: { lang: PreferredLanguage }): React.ReactElement {
+  return (
+    <Card surface="secondary">
+      <CardHeader>
+        <CardTitle>{SETTINGS_COPY[lang].sourcesTitle}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <ul className="space-y-2 text-sm">
+          {SOURCES.map((src) => (
+            <li key={src.url}>
+              <a
+                href={src.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-info hover:underline"
+              >
+                <span>{src.label}</span>
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </CardContent>
+    </Card>
+  );
+}
+
 export default function SettingsPage(): React.ReactElement {
+  const { user, isConfigured, logout, deleteAccount } = useAuth();
   const { profile, lang, setLang, deleteProfile } = useProfile();
   const { notify } = useToast();
   const [deleteOpen, setDeleteOpen] = React.useState(false);
+  const [accountDeleteOpen, setAccountDeleteOpen] = React.useState(false);
+  const [reauthPassword, setReauthPassword] = React.useState('');
+  const [accountDeleteError, setAccountDeleteError] = React.useState<string | null>(null);
+  const c = SETTINGS_COPY[lang];
 
   const handleClearCache = (): void => {
     try {
       localStorage.removeItem('aarogyaair_last_aqi_v1');
     } catch {
-      // ignore
+      /* ignore */
     }
-    notify({
-      title: lang === 'hi' ? 'स्थानीय कैश साफ़ हो गया' : 'Local air-quality cache cleared',
-      variant: 'info',
-    });
+    notify({ title: c.cacheCleared, variant: 'info' });
   };
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <header className="space-y-1.5">
-        <h1 className="text-2xl font-bold text-text-primary">
-          {lang === 'hi' ? 'सेटिंग्स और गोपनीयता' : 'Settings & Privacy'}
-        </h1>
-        <p className="text-sm text-text-secondary">
-          {lang === 'hi'
-            ? 'भाषा प्राथमिकता, डेटा गोपनीयता नियम और आधिकारिक स्वास्थ्य स्रोत प्रबंधित करें।'
-            : 'Manage language preference, cached data, consent, and authoritative standards.'}
-        </p>
+        <h1 className="text-2xl font-bold text-text-primary">{c.title}</h1>
+        <p className="text-sm text-text-secondary">{c.subtitle}</p>
       </header>
-
+      <AccountCard
+        lang={lang}
+        email={user ? (user.email ?? '') : null}
+        isConfigured={isConfigured}
+        onLogout={() => {
+          void logout();
+        }}
+        onOpenDelete={() => setAccountDeleteOpen(true)}
+      />
       <Card surface="secondary">
         <CardHeader>
-          <CardTitle>{lang === 'hi' ? 'भाषा' : 'Language'}</CardTitle>
+          <CardTitle>{c.langTitle}</CardTitle>
         </CardHeader>
         <CardContent className="max-w-xs">
           <Select
-            label={lang === 'hi' ? 'पसंदीदा भाषा' : 'Preferred language'}
+            label={c.prefLang}
             value={lang}
             onValueChange={(v) => setLang(v as PreferredLanguage)}
             options={[
@@ -73,104 +215,62 @@ export default function SettingsPage(): React.ReactElement {
           />
         </CardContent>
       </Card>
-
       <Card surface="secondary">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Lock className="h-4 w-4 text-teal" aria-hidden="true" />
-            <span>
-              {lang === 'hi' ? 'गोपनीयता और AI डेटा सीमाएँ' : 'Privacy & AI Data Safeguards'}
-            </span>
+            <span>{c.privacyTitle}</span>
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3 text-sm leading-relaxed text-text-secondary">
-          <p>
-            {lang === 'hi'
-              ? 'आपका नाम, घर का सटीक पता या फ़ोन नंबर कभी एकत्र या AI मॉडल को नहीं भेजा जाता। केवल क्षेत्र-स्तरीय स्थान और आयु/संवेदनशीलता श्रेणियाँ साझा की जाती हैं।'
-              : 'Your names, exact home addresses, and phone numbers are never collected or sent to any AI model. Only area-level city labels and non-identifying sensitivity categories are used.'}
-          </p>
-
+          <p>{c.privacyBody}</p>
           <div className="flex flex-wrap gap-3 pt-1">
             <Button variant="secondary" size="md" onClick={handleClearCache}>
-              {lang === 'hi' ? 'कैश साफ़ करें' : 'Clear cached air data'}
+              {c.clearCache}
             </Button>
-
             {profile && (
-              <Button
-                variant="danger"
-                size="md"
-                onClick={() => setDeleteOpen(true)}
-              >
+              <Button variant="danger" size="md" onClick={() => setDeleteOpen(true)}>
                 <Trash2 className="h-4 w-4" aria-hidden="true" />
-                <span>{lang === 'hi' ? 'प्रोफ़ाइल हटाएँ' : 'Delete household profile'}</span>
+                <span>{c.delProfile}</span>
               </Button>
             )}
           </div>
         </CardContent>
       </Card>
-
-      <Card surface="secondary">
-        <CardHeader>
-          <CardTitle>
-            {lang === 'hi' ? 'आधिकारिक संदर्भ स्रोत' : 'Authoritative References'}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <ul className="space-y-2 text-sm">
-            {SOURCES.map((src) => (
-              <li key={src.url}>
-                <a
-                  href={src.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-info hover:underline"
-                >
-                  <span>{src.label}</span>
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
-              </li>
-            ))}
-          </ul>
-        </CardContent>
-      </Card>
-
-      <Modal
+      <SourcesReferenceCard lang={lang} />
+      <DeleteProfileModal
         open={deleteOpen}
         onOpenChange={setDeleteOpen}
-        title={lang === 'hi' ? 'प्रोफ़ाइल हटाएँ?' : 'Delete household profile?'}
-        description={
-          lang === 'hi'
-            ? 'यह सभी स्थानीय और सर्वर-सहेजे गए प्रोफ़ाइल डेटा को तुरंत हटा देगा।'
-            : 'This permanently deletes your stored household profile and sensitivity settings.'
-        }
-        footer={
-          <>
-            <Button variant="ghost" onClick={() => setDeleteOpen(false)}>
-              {lang === 'hi' ? 'रद्द करें' : 'Cancel'}
-            </Button>
-            <Button
-              variant="danger"
-              onClick={() => {
-                void deleteProfile().then(() => {
-                  setDeleteOpen(false);
-                  notify({
-                    title: lang === 'hi' ? 'प्रोफ़ाइल हटाई गई' : 'Profile deleted',
-                    variant: 'info',
-                  });
-                });
-              }}
-            >
-              {lang === 'hi' ? 'स्थायी रूप से हटाएँ' : 'Delete permanently'}
-            </Button>
-          </>
-        }
-      >
-        <p className="text-sm text-text-secondary">
-          {lang === 'hi'
-            ? 'हटाने के बाद आप कभी भी नया प्रोफ़ाइल बना सकते हैं।'
-            : 'You can set up a fresh location and profile anytime.'}
-        </p>
-      </Modal>
+        isHindi={lang === 'hi'}
+        onConfirm={() => {
+          void deleteProfile().then(() => {
+            setDeleteOpen(false);
+            notify({ title: c.profDeleted, variant: 'info' });
+          });
+        }}
+      />
+      <DeleteAccountModal
+        open={accountDeleteOpen}
+        onOpenChange={setAccountDeleteOpen}
+        password={reauthPassword}
+        errorMsg={accountDeleteError}
+        onPasswordChange={setReauthPassword}
+        isHindi={lang === 'hi'}
+        onConfirm={() => {
+          setAccountDeleteError(null);
+          void deleteAccount(reauthPassword)
+            .then(() => {
+              setAccountDeleteOpen(false);
+              setReauthPassword('');
+              notify({ title: c.acctDeleted, variant: 'info' });
+            })
+            .catch((err) => {
+              setAccountDeleteError(
+                err instanceof Error ? err.message : 'Unable to delete account.',
+              );
+            });
+        }}
+      />
     </div>
   );
 }

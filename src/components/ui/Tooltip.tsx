@@ -25,12 +25,12 @@ export function Tooltip({
           side={side}
           sideOffset={6}
           className={cn(
-            'z-50 max-w-xs rounded-control border border-border-default bg-surface-elevated px-3 py-2 text-xs leading-relaxed text-text-primary shadow-elevated',
+            'z-50 max-w-xs rounded-control border border-border-default bg-surface-primary px-3 py-2 text-xs leading-relaxed text-text-primary shadow-elevated',
             className,
           )}
         >
           {content}
-          <TooltipPrimitive.Arrow className="fill-surface-elevated" />
+          <TooltipPrimitive.Arrow className="fill-surface-primary" />
         </TooltipPrimitive.Content>
       </TooltipPrimitive.Portal>
     </TooltipPrimitive.Root>

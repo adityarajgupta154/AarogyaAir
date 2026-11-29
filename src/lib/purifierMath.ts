@@ -1,12 +1,6 @@
-import type {
-  HourlyAirQuality,
-  TimeWindow,
-} from '../types/airQuality.js';
+import type { HourlyAirQuality, TimeWindow } from '../types/airQuality.js';
 import type { PreferredLanguage } from '../types/household.js';
-import type {
-  IndoorAirAdvice,
-  PurifierStatus,
-} from '../types/recommendation.js';
+import type { IndoorAirAdvice, PurifierStatus } from '../types/recommendation.js';
 
 export type RoomUnit = 'feet' | 'metres';
 
@@ -34,7 +28,9 @@ export function findVentilationWindow(
 
   let startIdx = -1;
   for (let i = 0; i < future.length; i++) {
-    if (future[i]!.aqi <= 100) {
+    const item = future[i];
+    if (!item) continue;
+    if (item.aqi <= 100) {
       if (startIdx === -1) startIdx = i;
     } else if (startIdx !== -1) {
       return buildVentilationWindow(future.slice(startIdx, i));
@@ -45,19 +41,44 @@ export function findVentilationWindow(
 }
 
 function buildVentilationWindow(slice: HourlyAirQuality[]): TimeWindow {
+  const first = slice[0];
+  const last = slice[slice.length - 1];
   const expectedAqi = Math.round(
-    slice.reduce((sum, item) => sum + item.aqi, 0) / slice.length,
+    slice.reduce((sum, item) => sum + item.aqi, 0) / Math.max(1, slice.length),
   );
   return {
-    start: slice[0]!.time,
-    end: slice[slice.length - 1]!.time,
+    start: first ? first.time : '',
+    end: last ? last.time : '',
     expectedAqi,
   };
 }
 
-export function calculateIndoorAirAdvice(
+function resolvePurifierStatus(
   input: PurifierSizingInput,
-): IndoorAirAdvice {
+  recommendedCADR: number,
+): { userCADR?: number; purifierStatus: PurifierStatus } {
+  if (!input.hasPurifier) {
+    return { userCADR: undefined, purifierStatus: 'no_purifier' };
+  }
+  let userCADR: number | undefined;
+  if (input.purifierCADR !== undefined && input.purifierCADR > 0) {
+    userCADR = Math.round(input.purifierCADR);
+  } else if (
+    input.purifierRoomRatingSqFt !== undefined &&
+    input.purifierRoomRatingSqFt > 0
+  ) {
+    userCADR = Math.round(input.purifierRoomRatingSqFt * (2 / 3));
+  }
+
+  if (userCADR === undefined) return { userCADR, purifierStatus: 'no_purifier' };
+  if (userCADR < recommendedCADR) return { userCADR, purifierStatus: 'underpowered' };
+  if (userCADR >= Math.round(recommendedCADR * 1.5)) {
+    return { userCADR, purifierStatus: 'well_sized' };
+  }
+  return { userCADR, purifierStatus: 'adequate' };
+}
+
+export function calculateIndoorAirAdvice(input: PurifierSizingInput): IndoorAirAdvice {
   if (
     !Number.isFinite(input.roomLength) ||
     !Number.isFinite(input.roomWidth) ||
@@ -73,33 +94,13 @@ export function calculateIndoorAirAdvice(
       ? input.roomLength * input.roomWidth * SQ_FT_PER_SQ_M
       : input.roomLength * input.roomWidth;
   const roomAreaSqFt = Math.round(rawSqFt * 10) / 10;
-  // EPA two-thirds rule: minimum tobacco-smoke CADR = room area (sq ft) × 2/3.
   const recommendedCADR = Math.round(roomAreaSqFt * (2 / 3));
-
-  const resolvedUserCADR = input.hasPurifier
-    ? input.purifierCADR !== undefined && input.purifierCADR > 0
-      ? Math.round(input.purifierCADR)
-      : input.purifierRoomRatingSqFt !== undefined &&
-          input.purifierRoomRatingSqFt > 0
-        ? Math.round(input.purifierRoomRatingSqFt * (2 / 3))
-        : undefined
-    : undefined;
-
-  let purifierStatus: PurifierStatus = 'no_purifier';
-  if (input.hasPurifier && resolvedUserCADR !== undefined) {
-    if (resolvedUserCADR < recommendedCADR) {
-      purifierStatus = 'underpowered';
-    } else if (resolvedUserCADR >= Math.round(recommendedCADR * 1.5)) {
-      purifierStatus = 'well_sized';
-    } else {
-      purifierStatus = 'adequate';
-    }
-  }
-
-  const ventilationWindow = findVentilationWindow(
-    input.forecast,
-    input.currentTime,
+  const { userCADR: resolvedUserCADR, purifierStatus } = resolvePurifierStatus(
+    input,
+    recommendedCADR,
   );
+
+  const ventilationWindow = findVentilationWindow(input.forecast, input.currentTime);
 
   const cleanRoomTips =
     lang === 'hi'

@@ -17,20 +17,20 @@ export function RiskTimeline({
   lang = 'en',
   className,
 }: RiskTimelineProps): React.ReactElement {
-  const itemRefs = React.useRef<Array<HTMLLIElement | null>>([]);
+  const triggerRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
 
   const handleKeyDown = (
-    event: React.KeyboardEvent<HTMLLIElement>,
+    event: React.KeyboardEvent<HTMLButtonElement>,
     index: number,
   ): void => {
     if (event.key === 'ArrowDown') {
-      const next = itemRefs.current[index + 1];
+      const next = triggerRefs.current[index + 1];
       if (next) {
         event.preventDefault();
         next.focus();
       }
     } else if (event.key === 'ArrowUp') {
-      const prev = itemRefs.current[index - 1];
+      const prev = triggerRefs.current[index - 1];
       if (prev) {
         event.preventDefault();
         prev.focus();
@@ -47,16 +47,7 @@ export function RiskTimeline({
         {recommendations.map((rec, index) => {
           const isActive = rec.id === activeRecommendationId;
           return (
-            <li
-              key={rec.id}
-              ref={(el) => {
-                itemRefs.current[index] = el;
-              }}
-              tabIndex={0}
-              onKeyDown={(e) => handleKeyDown(e, index)}
-              className="relative flex gap-3.5 pl-9 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal rounded-card sm:gap-4 sm:pl-11"
-            >
-              {/* Timeline marker node */}
+            <li key={rec.id} className="relative flex gap-3.5 pl-9 sm:gap-4 sm:pl-11">
               <span
                 aria-hidden="true"
                 className={cn(
@@ -68,10 +59,18 @@ export function RiskTimeline({
               />
 
               <div className="flex-1 space-y-2">
-                <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-text-secondary">
+                <button
+                  ref={(el) => {
+                    triggerRefs.current[index] = el;
+                  }}
+                  type="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => handleKeyDown(e, index)}
+                  className="inline-flex items-center gap-1.5 rounded-control px-1.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-text-secondary hover:text-text-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal"
+                >
                   <Clock className="h-3.5 w-3.5 text-amber" aria-hidden="true" />
                   <span className="tabular-nums">{rec.timeWindow}</span>
-                </div>
+                </button>
 
                 <RecommendationCard
                   recommendation={rec}

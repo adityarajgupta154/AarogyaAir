@@ -51,20 +51,21 @@ const SAMPLE_RISK_CONTEXT: RiskContext = {
   medicalDisclaimer: 'General guidance only — not medical advice.',
 };
 
+const BASE_RECOMMENDATION = {
+  actionId: 'choose_covered_commute',
+  timeWindow: '7:30 AM – 8:30 AM',
+  title: 'Use enclosed school commute',
+  action: 'Take a car or metro to school and keep N95 mask ready for short walks.',
+  reason:
+    'Current AQI is 285 with PM2.5 at 182 µg/m³, which increases exposure for children with asthma.',
+  impact: 'Helps reduce direct inhalation of roadside particulate matter.',
+  confidence: 'high',
+  category: 'commute',
+  evidenceLinks: ['https://cpcb.nic.in/AQI_Bulletin.html'],
+};
+
 const VALID_AI_PAYLOAD = {
-  recommendations: [
-    {
-      actionId: 'choose_covered_commute',
-      timeWindow: '7:30 AM – 8:30 AM',
-      title: 'Use enclosed school commute',
-      action: 'Take a car or metro to school and keep N95 mask ready for short walks.',
-      reason: 'Current AQI is 285 with PM2.5 at 182 µg/m³, which increases exposure for children with asthma.',
-      impact: 'Helps reduce direct inhalation of roadside particulate matter.',
-      confidence: 'high',
-      category: 'commute',
-      evidenceLinks: ['https://cpcb.nic.in/AQI_Bulletin.html'],
-    },
-  ],
+  recommendations: [BASE_RECOMMENDATION],
   medicalDisclaimer: 'General air-quality guidance only — not medical advice.',
 };
 
@@ -80,9 +81,7 @@ describe('validateAIResponse', () => {
   it('rejects unknown action IDs outside the allowlist', () => {
     const bad = {
       ...VALID_AI_PAYLOAD,
-      recommendations: [
-        { ...VALID_AI_PAYLOAD.recommendations[0]!, actionId: 'go_to_emergency_room' },
-      ],
+      recommendations: [{ ...BASE_RECOMMENDATION, actionId: 'go_to_emergency_room' }],
     };
     const result = validateAIResponse(bad, SAMPLE_RISK_CONTEXT);
     expect(result.valid).toBe(false);
@@ -93,7 +92,7 @@ describe('validateAIResponse', () => {
       ...VALID_AI_PAYLOAD,
       recommendations: [
         {
-          ...VALID_AI_PAYLOAD.recommendations[0]!,
+          ...BASE_RECOMMENDATION,
           action: 'Take 200mg steroid dosage before leaving home.',
         },
       ],
@@ -104,7 +103,7 @@ describe('validateAIResponse', () => {
       ...VALID_AI_PAYLOAD,
       recommendations: [
         {
-          ...VALID_AI_PAYLOAD.recommendations[0]!,
+          ...BASE_RECOMMENDATION,
           impact: 'Eliminates all pollution risk completely.',
         },
       ],
@@ -117,7 +116,7 @@ describe('validateAIResponse', () => {
       ...VALID_AI_PAYLOAD,
       recommendations: [
         {
-          ...VALID_AI_PAYLOAD.recommendations[0]!,
+          ...BASE_RECOMMENDATION,
           actionId: 'choose_walking_or_cycling',
           category: 'low_emission',
         },
@@ -129,7 +128,7 @@ describe('validateAIResponse', () => {
       ...VALID_AI_PAYLOAD,
       recommendations: [
         {
-          ...VALID_AI_PAYLOAD.recommendations[0]!,
+          ...BASE_RECOMMENDATION,
           reason: 'Current AQI is 499 and PM2.5 is 350 µg/m³.',
         },
       ],

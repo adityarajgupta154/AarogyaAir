@@ -1,8 +1,7 @@
 import * as React from 'react';
 import { cn } from '@/lib/utils';
 
-export interface LoadingSkeletonProps
-  extends React.HTMLAttributes<HTMLDivElement> {
+export interface LoadingSkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
   variant?: 'text' | 'card' | 'dial' | 'timeline';
   label?: string;
 }
@@ -11,10 +10,7 @@ function SkeletonBlock({ className }: { className?: string }): React.ReactElemen
   return (
     <div
       aria-hidden="true"
-      className={cn(
-        'skeleton-pulse rounded-control bg-surface-elevated',
-        className,
-      )}
+      className={cn('skeleton-pulse rounded-control bg-surface-elevated', className)}
     />
   );
 }

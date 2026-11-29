@@ -48,17 +48,17 @@ export function Toggle({
         disabled={disabled}
         aria-describedby={descId}
         className={cn(
-          'peer relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border border-border-default transition-colors duration-fast ease-calm',
+          'peer relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border transition-colors duration-fast ease-calm',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 focus-visible:ring-offset-surface-base',
           'disabled:cursor-not-allowed disabled:opacity-50',
-          checked ? 'border-teal bg-teal' : 'bg-surface-primary',
+          checked ? 'border-teal bg-teal' : 'border-border-default bg-surface-elevated',
         )}
       >
         <SwitchPrimitive.Thumb
           className={cn(
-            'pointer-events-none block h-5 w-5 rounded-full transition-transform duration-fast ease-calm',
+            'pointer-events-none block h-5 w-5 rounded-full shadow-sm transition-transform duration-fast ease-calm',
             checked
-              ? 'translate-x-[22px] bg-surface-base'
+              ? 'translate-x-[22px] bg-surface-primary'
               : 'translate-x-1 bg-text-secondary',
           )}
         />

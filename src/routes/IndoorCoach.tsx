@@ -8,10 +8,7 @@ import { findVentilationWindow } from '@/lib/purifierMath';
 
 export default function IndoorCoachPage(): React.ReactElement {
   const { profile, lang } = useProfile();
-  const airQuery = useAirQuality(
-    profile?.location.latitude,
-    profile?.location.longitude,
-  );
+  const airQuery = useAirQuality(profile?.location.latitude, profile?.location.longitude);
 
   const currentAqi = airQuery.data?.current.aqi ?? 285;
   const aqiCategory = airQuery.data?.current.aqiCategory ?? 'poor';

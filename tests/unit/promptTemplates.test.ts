@@ -27,7 +27,12 @@ const RISK_CONTEXT: RiskContext = {
     id: 'prof_secret_id',
     location: { label: 'Dwarka, Delhi', latitude: 28.5921, longitude: 77.046 },
     members: [
-      { id: 'member_secret_1', ageGroup: 'child', sensitivity: ['asthma'], outdoorExposure: 'medium' },
+      {
+        id: 'member_secret_1',
+        ageGroup: 'child',
+        sensitivity: ['asthma'],
+        outdoorExposure: 'medium',
+      },
     ],
     schoolOrWorkTime: '08:00',
     availableResources: {

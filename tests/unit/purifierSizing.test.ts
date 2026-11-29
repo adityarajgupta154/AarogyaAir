@@ -6,10 +6,34 @@ import {
 import type { HourlyAirQuality } from '../../src/types/airQuality.js';
 
 const FORECAST_WITH_CLEAN_WINDOW: HourlyAirQuality[] = [
-  { time: '2026-11-29T07:00:00+05:30', pm25: 150, pm10: 250, aqi: 320, aqiCategory: 'very_poor' },
-  { time: '2026-11-29T12:00:00+05:30', pm25: 45, pm10: 75, aqi: 75, aqiCategory: 'satisfactory' },
-  { time: '2026-11-29T13:00:00+05:30', pm25: 48, pm10: 80, aqi: 80, aqiCategory: 'satisfactory' },
-  { time: '2026-11-29T18:00:00+05:30', pm25: 160, pm10: 270, aqi: 330, aqiCategory: 'very_poor' },
+  {
+    time: '2026-11-29T07:00:00+05:30',
+    pm25: 150,
+    pm10: 250,
+    aqi: 320,
+    aqiCategory: 'very_poor',
+  },
+  {
+    time: '2026-11-29T12:00:00+05:30',
+    pm25: 45,
+    pm10: 75,
+    aqi: 75,
+    aqiCategory: 'satisfactory',
+  },
+  {
+    time: '2026-11-29T13:00:00+05:30',
+    pm25: 48,
+    pm10: 80,
+    aqi: 80,
+    aqiCategory: 'satisfactory',
+  },
+  {
+    time: '2026-11-29T18:00:00+05:30',
+    pm25: 160,
+    pm10: 270,
+    aqi: 330,
+    aqiCategory: 'very_poor',
+  },
 ];
 
 describe('purifierSizing', () => {

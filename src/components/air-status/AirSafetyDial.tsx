@@ -19,6 +19,8 @@ export interface AirSafetyDialProps {
   category: AqiCategory;
   pm25: number;
   pm10?: number;
+  usAqi?: number;
+  europeanAqi?: number;
   locationLabel: string;
   grapStage?: GrapStage;
   nextSafeWindowLabel?: string;
@@ -44,20 +46,161 @@ function CategoryIcon({
   }
 }
 
-/**
- * Computes SVG stroke-dasharray / offset along a 270-degree open arc.
- * Radius = 94 inside a 220x220 viewBox.
- */
 const DIAL_RADIUS = 94;
 const DIAL_CIRCUMFERENCE = 2 * Math.PI * DIAL_RADIUS;
 const ARC_FRACTION = 0.75; // 270 degrees
 const ARC_LENGTH = DIAL_CIRCUMFERENCE * ARC_FRACTION;
+
+function RadialAqiGauge({
+  aqi,
+  activeLength,
+  accentColor,
+  badgeVariant,
+  iconKind,
+  label,
+  grapLabel,
+}: {
+  aqi: number;
+  activeLength: number;
+  accentColor: string;
+  badgeVariant: ReturnType<typeof Object> & React.ComponentProps<typeof Badge>['variant'];
+  iconKind: React.ComponentProps<typeof CategoryIcon>['kind'];
+  label: string;
+  grapLabel?: string;
+}): React.ReactElement {
+  return (
+    <div className="relative flex h-[220px] w-[220px] shrink-0 items-center justify-center">
+      <svg viewBox="0 0 220 220" className="h-full w-full" aria-hidden="true">
+        <circle
+          cx="110"
+          cy="110"
+          r={DIAL_RADIUS}
+          fill="none"
+          stroke="var(--surface-mint)"
+          strokeWidth="15"
+          strokeLinecap="round"
+          strokeDasharray={`${ARC_LENGTH} ${DIAL_CIRCUMFERENCE}`}
+          transform="rotate(135 110 110)"
+        />
+        <circle
+          cx="110"
+          cy="110"
+          r={DIAL_RADIUS}
+          fill="none"
+          stroke={accentColor}
+          strokeWidth="15"
+          strokeLinecap="round"
+          strokeDasharray={`${activeLength} ${DIAL_CIRCUMFERENCE}`}
+          transform="rotate(135 110 110)"
+          style={{
+            transition:
+              'stroke-dasharray var(--duration-dial) var(--ease-calm), stroke var(--duration-base) var(--ease-calm)',
+          }}
+        />
+        <text
+          x="40"
+          y="196"
+          fill="var(--text-muted)"
+          fontSize="11"
+          className="tabular-nums font-medium"
+        >
+          0
+        </text>
+        <text
+          x="166"
+          y="196"
+          fill="var(--text-muted)"
+          fontSize="11"
+          className="tabular-nums font-medium"
+        >
+          500+
+        </text>
+      </svg>
+
+      <div className="absolute inset-0 flex flex-col items-center justify-center px-4 text-center">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+          CPCB AQI
+        </span>
+        <span className="mt-0.5 font-heading tabular-nums text-5xl font-extrabold leading-none tracking-tight text-text-heading">
+          {aqi}
+        </span>
+        <div className="mt-2.5 flex flex-wrap items-center justify-center gap-1.5">
+          <Badge variant={badgeVariant} icon={<CategoryIcon kind={iconKind} />}>
+            {label}
+          </Badge>
+        </div>
+        {grapLabel && (
+          <span className="mt-1.5 text-xs font-semibold text-text-secondary">
+            {grapLabel}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function PollutantMetricCards({
+  pm25,
+  pm10,
+  whoComparison,
+  nextSafeWindowLabel,
+  lang,
+}: {
+  pm25: number;
+  pm10?: number;
+  whoComparison: string;
+  nextSafeWindowLabel?: string;
+  lang: PreferredLanguage;
+}): React.ReactElement {
+  return (
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="rounded-control border border-border-subtle bg-surface-elevated p-3.5">
+        <div className="flex items-center justify-between text-xs text-text-muted">
+          <span className="font-semibold text-text-secondary">
+            {t('dial.pm25', lang)}
+          </span>
+          <span>{t('dial.whoRef', lang)}</span>
+        </div>
+        <div className="mt-1 flex items-baseline gap-2">
+          <span className="font-heading tabular-nums text-2xl font-bold text-text-heading">
+            {pm25}
+          </span>
+          <span className="text-xs font-medium text-text-secondary">µg/m³</span>
+        </div>
+        <p
+          className={cn(
+            'mt-1 text-xs font-semibold',
+            pm25 > 15 ? 'text-amber' : 'text-success',
+          )}
+        >
+          {whoComparison}
+        </p>
+      </div>
+      <div className="rounded-control border border-border-subtle bg-surface-sky p-3.5">
+        <div className="flex items-center gap-1.5 text-xs font-semibold text-info">
+          <Wind className="h-3.5 w-3.5 text-teal" aria-hidden="true" />
+          <span>{t('dial.nextWindow', lang)}</span>
+        </div>
+        <p className="mt-1.5 text-sm font-semibold text-text-heading">
+          {nextSafeWindowLabel ?? t('dial.noWindow', lang)}
+        </p>
+        {pm10 !== undefined && (
+          <p className="mt-1 tabular-nums text-xs text-text-secondary">
+            PM10: {pm10} µg/m³
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
 
 export function AirSafetyDial({
   aqi,
   category,
   pm25,
   pm10,
+  usAqi,
+  europeanAqi,
   locationLabel,
   grapStage,
   nextSafeWindowLabel,
@@ -68,14 +211,10 @@ export function AirSafetyDial({
   const meta = AQI_CATEGORY_META[category];
   const label = lang === 'hi' ? meta.labelHi : meta.labelEn;
   const summary = lang === 'hi' ? meta.summaryHi : meta.summaryEn;
-  const clampedAqi = Math.max(0, Math.min(aqi, 500));
-  const fillRatio = clampedAqi / 500;
-  const activeLength = ARC_LENGTH * fillRatio;
-
-  const whoRatio = Math.max(0.1, pm25 / 15);
+  const activeLength = ARC_LENGTH * (Math.max(0, Math.min(aqi, 500)) / 500);
   const whoComparison =
     pm25 > 15
-      ? `${whoRatio.toFixed(1)}× WHO 24h limit`
+      ? `${Math.max(0.1, pm25 / 15).toFixed(1)}× WHO 24h limit`
       : 'Within WHO 24h limit';
 
   const srDescription = [
@@ -94,24 +233,21 @@ export function AirSafetyDial({
     <section
       aria-label={t('dial.ariaLabel', lang)}
       className={cn(
-        'rounded-panel border border-border-subtle bg-surface-primary p-5 sm:p-6',
+        'rounded-panel border border-border-subtle bg-surface-primary p-5 shadow-card sm:p-6',
         className,
       )}
     >
-      {/* Screen-reader live status summary */}
       <div role="status" aria-live="polite" className="sr-only">
         {srDescription}
       </div>
-
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-4">
-        <div className="flex items-center gap-2 text-sm font-medium text-text-primary">
+        <div className="inline-flex items-center gap-2 rounded-full bg-surface-mint px-3 py-1 text-sm font-semibold text-text-heading">
           <MapPin className="h-4 w-4 text-teal" aria-hidden="true" />
           <span>{locationLabel}</span>
         </div>
-
         {lastUpdatedLabel && (
-          <div className="flex items-center gap-1.5 text-xs text-text-muted">
-            <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+          <div className="flex items-center gap-1.5 text-xs font-medium text-text-muted">
+            <Clock className="h-3.5 w-3.5 text-teal" aria-hidden="true" />
             <span>
               {t('dial.updated', lang)}: {lastUpdatedLabel}
             </span>
@@ -119,125 +255,44 @@ export function AirSafetyDial({
         )}
       </div>
 
-      <div className="mt-5 flex flex-col items-center gap-6 md:flex-row md:items-center md:justify-between">
-        {/* Radial SVG Dial */}
-        <div className="relative flex h-[220px] w-[220px] shrink-0 items-center justify-center">
-          <svg
-            viewBox="0 0 220 220"
-            className="h-full w-full"
-            aria-hidden="true"
-          >
-            {/* Background track (270 deg rotated so gap sits cleanly at bottom) */}
-            <circle
-              cx="110"
-              cy="110"
-              r={DIAL_RADIUS}
-              fill="none"
-              stroke="var(--surface-elevated)"
-              strokeWidth="14"
-              strokeLinecap="round"
-              strokeDasharray={`${ARC_LENGTH} ${DIAL_CIRCUMFERENCE}`}
-              transform="rotate(135 110 110)"
-            />
-
-            {/* Active severity arc */}
-            <circle
-              cx="110"
-              cy="110"
-              r={DIAL_RADIUS}
-              fill="none"
-              stroke={meta.accentColor}
-              strokeWidth="14"
-              strokeLinecap="round"
-              strokeDasharray={`${activeLength} ${DIAL_CIRCUMFERENCE}`}
-              transform="rotate(135 110 110)"
-              style={{
-                transition: 'stroke-dasharray var(--duration-dial) var(--ease-calm), stroke var(--duration-base) var(--ease-calm)',
-              }}
-            />
-
-            {/* Reference scale labels along base */}
-            <text
-              x="40"
-              y="196"
-              fill="var(--text-muted)"
-              fontSize="11"
-              className="tabular-nums"
-            >
-              0
-            </text>
-            <text
-              x="166"
-              y="196"
-              fill="var(--text-muted)"
-              fontSize="11"
-              className="tabular-nums"
-            >
-              500+
-            </text>
-          </svg>
-
-          <div className="absolute inset-0 flex flex-col items-center justify-center px-4 text-center">
-            <span className="text-xs font-medium uppercase tracking-wider text-text-muted">
-              CPCB AQI
-            </span>
-            <span className="mt-0.5 tabular-nums text-5xl font-bold leading-none tracking-tight text-text-primary">
-              {aqi}
-            </span>
-            <div className="mt-2.5 flex flex-wrap items-center justify-center gap-1.5">
-              <Badge
-                variant={meta.badgeVariant}
-                icon={<CategoryIcon kind={meta.iconKind} />}
-              >
-                {label}
-              </Badge>
-            </div>
-            {grapStage && (
-              <span className="mt-1.5 text-xs font-medium text-text-secondary">
-                {GRAP_STAGE_LABELS[grapStage][lang]}
-              </span>
-            )}
-          </div>
-        </div>
-
-        {/* Structured Readouts & Actionable Guidance */}
+      <div className="mt-6 flex flex-col items-center gap-6 md:flex-row md:items-center md:justify-between">
+        <RadialAqiGauge
+          aqi={aqi}
+          activeLength={activeLength}
+          accentColor={meta.accentColor}
+          badgeVariant={meta.badgeVariant}
+          iconKind={meta.iconKind}
+          label={label}
+          grapLabel={grapStage ? GRAP_STAGE_LABELS[grapStage][lang] : undefined}
+        />
         <div className="flex flex-1 flex-col gap-4">
           <p className="text-base font-medium leading-relaxed text-text-primary">
             {summary}
           </p>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="rounded-control border border-border-subtle bg-surface-secondary p-3.5">
-              <div className="flex items-center justify-between text-xs text-text-muted">
-                <span>{t('dial.pm25', lang)}</span>
-                <span>{t('dial.whoRef', lang)}</span>
-              </div>
-              <div className="mt-1 flex items-baseline gap-2">
-                <span className="tabular-nums text-2xl font-bold text-text-primary">
-                  {pm25}
+          <PollutantMetricCards
+            pm25={pm25}
+            pm10={pm10}
+            whoComparison={whoComparison}
+            nextSafeWindowLabel={nextSafeWindowLabel}
+            lang={lang}
+          />
+          {(usAqi !== undefined || europeanAqi !== undefined) && (
+            <div className="flex flex-wrap items-center gap-2 text-xs text-text-secondary">
+              <span className="font-medium text-text-muted">
+                {lang === 'hi' ? 'अन्य संदर्भ:' : 'Reference indices:'}
+              </span>
+              {usAqi !== undefined && (
+                <span className="rounded-full border border-border-subtle bg-surface-elevated px-2.5 py-0.5 tabular-nums font-medium">
+                  US EPA AQI: {Math.round(usAqi)}
                 </span>
-                <span className="text-xs text-text-secondary">µg/m³</span>
-              </div>
-              <p className="mt-1 text-xs font-medium text-amber">
-                {whoComparison}
-              </p>
-            </div>
-
-            <div className="rounded-control border border-border-subtle bg-surface-secondary p-3.5">
-              <div className="flex items-center gap-1.5 text-xs text-text-muted">
-                <Wind className="h-3.5 w-3.5 text-teal" aria-hidden="true" />
-                <span>{t('dial.nextWindow', lang)}</span>
-              </div>
-              <p className="mt-1.5 text-sm font-semibold text-text-primary">
-                {nextSafeWindowLabel ?? t('dial.noWindow', lang)}
-              </p>
-              {pm10 !== undefined && (
-                <p className="mt-1 tabular-nums text-xs text-text-muted">
-                  PM10: {pm10} µg/m³
-                </p>
+              )}
+              {europeanAqi !== undefined && (
+                <span className="rounded-full border border-border-subtle bg-surface-elevated px-2.5 py-0.5 tabular-nums font-medium">
+                  European AQI: {Math.round(europeanAqi)}
+                </span>
               )}
             </div>
-          </div>
+          )}
         </div>
       </div>
     </section>

@@ -1,12 +1,6 @@
 import * as React from 'react';
 import * as ToastPrimitive from '@radix-ui/react-toast';
-import {
-  AlertTriangle,
-  CheckCircle2,
-  Info,
-  X,
-  XOctagon,
-} from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Info, X, XOctagon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export type ToastVariant = 'info' | 'success' | 'warning' | 'error';
@@ -82,7 +76,7 @@ export function ToastProvider({
                 if (!open) removeToast(item.id);
               }}
               className={cn(
-                'flex items-start gap-3 rounded-card border bg-surface-elevated p-4 text-text-primary shadow-elevated',
+                'flex items-start gap-3 rounded-card border bg-surface-primary p-4 text-text-primary shadow-elevated',
                 border,
               )}
             >

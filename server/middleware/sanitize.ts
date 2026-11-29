@@ -29,11 +29,7 @@ function sanitizeValue(value: unknown): unknown {
   return value;
 }
 
-export function sanitizeRequest(
-  req: Request,
-  _res: Response,
-  next: NextFunction,
-): void {
+export function sanitizeRequest(req: Request, _res: Response, next: NextFunction): void {
   if (req.body && typeof req.body === 'object') {
     req.body = sanitizeValue(req.body);
   }

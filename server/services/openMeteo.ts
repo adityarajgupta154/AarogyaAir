@@ -1,12 +1,8 @@
 import { z } from 'zod';
-import type {
-  AirQualitySnapshot,
-  HourlyAirQuality,
-} from '../../src/types/airQuality.js';
+import type { AirQualitySnapshot, HourlyAirQuality } from '../../src/types/airQuality.js';
 import { computeCpcbAqi } from './aqiMapper.js';
 
-const DEFAULT_OPENMETEO_URL =
-  'https://air-quality-api.open-meteo.com/v1/air-quality';
+const DEFAULT_OPENMETEO_URL = 'https://air-quality-api.open-meteo.com/v1/air-quality';
 
 const OPENMETEO_VARIABLES = [
   'pm2_5',
@@ -95,9 +91,7 @@ export async function fetchOpenMeteoAirQuality(
   options: FetchOpenMeteoOptions = {},
 ): Promise<NormalizedAirQualityData> {
   const baseUrl =
-    options.baseUrl ??
-    process.env.OPENMETEO_BASE_URL ??
-    DEFAULT_OPENMETEO_URL;
+    options.baseUrl ?? process.env.OPENMETEO_BASE_URL ?? DEFAULT_OPENMETEO_URL;
   const timeoutMs = options.timeoutMs ?? 5000;
   const maxAttempts = 1 + (options.retries ?? 1);
   const fetchImpl = options.fetchImpl ?? fetch;
@@ -125,9 +119,7 @@ export async function fetchOpenMeteoAirQuality(
       const raw: unknown = await response.json();
       const parsed = OpenMeteoResponseSchema.safeParse(raw);
       if (!parsed.success) {
-        throw new UpstreamAirQualityError(
-          'Air quality data format was incomplete.',
-        );
+        throw new UpstreamAirQualityError('Air quality data format was incomplete.');
       }
 
       return normalizeOpenMeteoResponse(parsed.data);

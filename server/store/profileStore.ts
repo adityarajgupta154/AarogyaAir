@@ -5,6 +5,7 @@ export interface ProfileRepository {
   create(input: Omit<HouseholdProfile, 'id' | 'createdAt'>): HouseholdProfile;
   findById(id: string): HouseholdProfile | undefined;
   delete(id: string): boolean;
+  deleteByOwner(ownerUid: string): number;
 }
 
 export class InMemoryProfileStore implements ProfileRepository {
@@ -26,6 +27,17 @@ export class InMemoryProfileStore implements ProfileRepository {
 
   delete(id: string): boolean {
     return this.store.delete(id);
+  }
+
+  deleteByOwner(ownerUid: string): number {
+    let removed = 0;
+    for (const [id, profile] of this.store.entries()) {
+      if (profile.ownerUid === ownerUid) {
+        this.store.delete(id);
+        removed += 1;
+      }
+    }
+    return removed;
   }
 }
 

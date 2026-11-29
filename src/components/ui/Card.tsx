@@ -2,7 +2,7 @@ import * as React from 'react';
 import { cn } from '@/lib/utils';
 
 export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
-  surface?: 'primary' | 'secondary' | 'elevated';
+  surface?: 'primary' | 'secondary' | 'elevated' | 'mint' | 'sky';
   elevation?: 'border' | 'shadow';
 }
 
@@ -10,26 +10,18 @@ const SURFACE_CLASSES = {
   primary: 'bg-surface-primary',
   secondary: 'bg-surface-secondary',
   elevated: 'bg-surface-elevated',
+  mint: 'bg-surface-mint',
+  sky: 'bg-surface-sky',
 };
 
 export const Card = React.forwardRef<HTMLDivElement, CardProps>(
-  (
-    {
-      className,
-      surface = 'secondary',
-      elevation = 'border',
-      ...props
-    },
-    ref,
-  ) => (
+  ({ className, surface = 'secondary', elevation = 'shadow', ...props }, ref) => (
     <div
       ref={ref}
       className={cn(
-        'rounded-card text-text-primary',
+        'rounded-card border border-border-subtle text-text-primary',
         SURFACE_CLASSES[surface],
-        elevation === 'border'
-          ? 'border border-border-subtle'
-          : 'shadow-card',
+        elevation === 'shadow' && 'shadow-card',
         className,
       )}
       {...props}
@@ -42,18 +34,14 @@ export const CardHeader = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>
 >(({ className, ...props }, ref) => (
-  <div
-    ref={ref}
-    className={cn('flex flex-col gap-1.5 p-5 pb-3', className)}
-    {...props}
-  />
+  <div ref={ref} className={cn('flex flex-col gap-1.5 p-5 pb-3', className)} {...props} />
 ));
 CardHeader.displayName = 'CardHeader';
 
 export const CardTitle = React.forwardRef<
   HTMLHeadingElement,
   React.HTMLAttributes<HTMLHeadingElement>
->(({ className, ...props }, ref) => (
+>(({ className, children, ...props }, ref) => (
   <h3
     ref={ref}
     className={cn(
@@ -61,7 +49,9 @@ export const CardTitle = React.forwardRef<
       className,
     )}
     {...props}
-  />
+  >
+    {children}
+  </h3>
 ));
 CardTitle.displayName = 'CardTitle';
 

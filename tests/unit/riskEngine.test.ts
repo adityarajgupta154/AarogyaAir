@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildRiskContext } from '../../server/services/riskEngine.js';
-import type {
-  AirQualitySnapshot,
-  HourlyAirQuality,
-} from '../../src/types/airQuality.js';
+import type { AirQualitySnapshot, HourlyAirQuality } from '../../src/types/airQuality.js';
 import type { HouseholdProfile } from '../../src/types/household.js';
 
 const BASE_HOUSEHOLD: HouseholdProfile = {
@@ -39,10 +36,34 @@ const POOR_AIR: AirQualitySnapshot = {
 };
 
 const FORECAST: HourlyAirQuality[] = [
-  { time: '2026-11-29T07:00:00+05:30', pm25: 130, pm10: 260, aqi: 310, aqiCategory: 'very_poor' },
-  { time: '2026-11-29T08:00:00+05:30', pm25: 135, pm10: 270, aqi: 315, aqiCategory: 'very_poor' },
-  { time: '2026-11-29T11:00:00+05:30', pm25: 45, pm10: 80, aqi: 80, aqiCategory: 'satisfactory' },
-  { time: '2026-11-29T12:00:00+05:30', pm25: 50, pm10: 85, aqi: 85, aqiCategory: 'satisfactory' },
+  {
+    time: '2026-11-29T07:00:00+05:30',
+    pm25: 130,
+    pm10: 260,
+    aqi: 310,
+    aqiCategory: 'very_poor',
+  },
+  {
+    time: '2026-11-29T08:00:00+05:30',
+    pm25: 135,
+    pm10: 270,
+    aqi: 315,
+    aqiCategory: 'very_poor',
+  },
+  {
+    time: '2026-11-29T11:00:00+05:30',
+    pm25: 45,
+    pm10: 80,
+    aqi: 80,
+    aqiCategory: 'satisfactory',
+  },
+  {
+    time: '2026-11-29T12:00:00+05:30',
+    pm25: 50,
+    pm10: 85,
+    aqi: 85,
+    aqiCategory: 'satisfactory',
+  },
 ];
 
 describe('riskEngine', () => {
@@ -81,7 +102,9 @@ describe('riskEngine', () => {
   it('encourages active travel when AQI is Good for healthy adults and uses Hindi when requested', () => {
     const healthyHindi: HouseholdProfile = {
       ...BASE_HOUSEHOLD,
-      members: [{ id: 'a1', ageGroup: 'adult', sensitivity: ['none'], outdoorExposure: 'medium' }],
+      members: [
+        { id: 'a1', ageGroup: 'adult', sensitivity: ['none'], outdoorExposure: 'medium' },
+      ],
       preferredLanguage: 'hi',
     };
     const goodAir: AirQualitySnapshot = {

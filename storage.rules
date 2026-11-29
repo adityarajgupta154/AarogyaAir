@@ -1,0 +1,38 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Deny everything by default
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.uid != null;
+    }
+
+    // User-exported plain-text advisories or backups (strictly owner-isolated)
+    // Explicitly forbids storing medical prescriptions or large uploads.
+    match /users/{uid}/exports/{exportId} {
+      allow read, delete: if isSignedIn() && request.auth.uid == uid;
+      allow write: if isSignedIn()
+        && request.auth.uid == uid
+        && request.resource.size <= 1 * 1024 * 1024
+        && (request.resource.contentType.matches('text/plain')
+            || request.resource.contentType.matches('application/json'));
+    }
+
+    // Institutional public notice attachments (role-verified via Firestore)
+    match /institutions/{institutionId}/notices/{noticeId} {
+      allow read: if isSignedIn()
+        && firestore.exists(/databases/(default)/documents/institutions/$(institutionId)/members/$(request.auth.uid));
+      allow write, delete: if isSignedIn()
+        && firestore.get(/databases/(default)/documents/institutions/$(institutionId)/members/$(request.auth.uid)).data.role in ['owner', 'admin', 'coordinator']
+        && request.resource.size <= 2 * 1024 * 1024
+        && (request.resource.contentType.matches('application/pdf')
+            || request.resource.contentType.matches('text/plain')
+            || request.resource.contentType.matches('image/png')
+            || request.resource.contentType.matches('image/jpeg'));
+    }
+  }
+}
